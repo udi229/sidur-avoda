@@ -1492,6 +1492,42 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
   @keyframes spark{0%{stroke-dashoffset:0;}100%{stroke-dashoffset:-1100;}}
   @keyframes cvFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
 
+
+  /* ═══ לוח חופשות — פסים רציפים + ניאון חגים (נוסף 11/2026) ═══ */
+  .vcal-week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);column-gap:2px;row-gap:2px;--vcal-lane:19px}
+  .vcal-week .cal-day{grid-row:1/-1;position:relative;min-height:60px}
+  .vcal-week .cal-day-num{padding:1px 3px}
+  .vcal-hlab{position:absolute;top:2px;left:3px;right:20px;font-size:8.5px;font-weight:700;color:#1d4ed8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;z-index:3;pointer-events:none}
+  .vcal-bar{z-index:2;margin:0 2px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;line-height:1;min-width:0;transition:filter .15s,transform .15s}
+  .vcal-bar:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .vcal-bar.approved{background:var(--green);color:#fff}
+  .vcal-bar.pending{background:repeating-linear-gradient(135deg,#fde68a 0 8px,#facc15 8px 16px);color:#5a4500}
+  .vcal-bar.cancelled{text-decoration:line-through;opacity:.5;font-style:italic}
+  .vcal-bar.r-s{border-start-start-radius:999px;border-end-start-radius:999px}
+  .vcal-bar.r-e{border-start-end-radius:999px;border-end-end-radius:999px}
+  .vcal-bar.c-s::before{content:'›';opacity:.7}
+  .vcal-bar.c-e::after{content:'‹';opacity:.7;margin-inline-start:auto}
+  .vcal-more{z-index:2;font-size:10px;font-weight:700;color:var(--orange);background:rgba(255,107,0,.1);border-radius:3px;padding:1px 4px;margin:1px 2px 2px;cursor:pointer;align-self:start;justify-self:start}
+  /* ניאון שנושם לאט — כחול לחגים, אפור לימי זיכרון */
+  .cal-day.neon{border:2px solid #3b82f6;z-index:1;background:#f5f9ff;overflow:visible!important}
+  .cal-day.neon::after{content:'';position:absolute;inset:-2px;border-radius:6px;pointer-events:none;box-shadow:0 0 6px #3b82f6,0 0 16px rgba(59,130,246,.75),0 0 28px rgba(59,130,246,.35),inset 0 0 10px rgba(59,130,246,.35);opacity:.25;will-change:opacity;animation:vcalBreathe 4s cubic-bezier(.45,0,.55,1) infinite alternate}
+  .cal-day.neon.eve{border-width:1.5px}
+  .cal-day.neon.eve::after{animation-duration:5s}
+  .cal-day.neon.mem{border:3px solid #334155;background:#e2e8f0}
+  .cal-day.neon.mem::after{inset:-3px;box-shadow:0 0 8px #1e293b,0 0 20px rgba(30,41,59,.9),0 0 36px rgba(30,41,59,.55),inset 0 0 14px rgba(30,41,59,.45);animation-name:vcalBreatheMem}
+  .cal-day.neon.mem .vcal-hlab{color:#1e293b;font-weight:800}
+  @keyframes vcalBreathe{from{opacity:.25}to{opacity:1}}
+  @keyframes vcalBreatheMem{from{opacity:.4}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.cal-day.neon::after{animation:none;opacity:.7}}
+  /* פעולות בכרטיס פרטי בקשה */
+  .evt-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #eee}
+  .evt-acts .action-btn{flex:1;min-width:70px;padding:8px 10px;font-size:14px;margin:0}
+  @media (max-width:600px){
+    .vcal-week{--vcal-lane:15px}
+    .vcal-week .cal-day{min-height:56px!important}
+    .vcal-bar{font-size:9.5px;padding:0 3px;margin:0 1px}
+    .vcal-hlab{display:none}
+  }
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -3025,10 +3061,27 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <div class="item-list" id="freelancer-list"></div>
       </div>
       </div>
+      <div class="set-sec collapsed" id="create-user-sec">
+        <h3 onclick="toggleSetSec(this)">➕ יצירת משתמש חדש</h3>
+        <div class="set-sec-body">
+        <div class="notice n-info" style="margin-bottom:14px">💡 המשתמש נוצר מאושר — נכנס מיד עם המייל והסיסמה שתגדיר, בלי לחכות לאישור.</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+          <input class="s-inp" id="cu-name" placeholder="שם מלא" />
+          <input class="s-inp" id="cu-email" placeholder="אימייל" dir="ltr" />
+          <input class="s-inp" id="cu-phone" placeholder="טלפון" dir="ltr" />
+          <input class="s-inp" id="cu-pass" placeholder="סיסמה ראשונית (6+ תווים)" dir="ltr" />
+          <select class="s-inp" id="cu-dept"></select>
+          <select class="s-inp" id="cu-role"><option value="employee">עובד</option><option value="team_lead">ראש צוות</option></select>
+          <input class="s-inp" id="cu-pos" type="number" min="10" max="100" value="100" placeholder="אחוז משרה" />
+        </div>
+        <div id="cu-err" style="color:#c00;font-size:12px;margin-top:6px;display:none"></div>
+        <button class="btn-add" id="cu-btn" style="margin-top:10px;width:100%" onclick="createEmployeeAccount()">צור משתמש</button>
+      </div>
+      </div>
       <div class="set-sec collapsed">
         <h3 onclick="toggleSetSec(this)">עובדים רשומים</h3>
         <div class="set-sec-body">
-        <div class="notice n-info" style="margin-bottom:14px">💡 עובדים נרשמים לבד. כאן ניתן לשנות תפקיד ואחוז משרה.</div>
+        <div class="notice n-info" style="margin-bottom:14px">💡 כאן ניתן לשנות תפקיד, מחלקה ואחוז משרה, ולחסום / לשחרר כניסה (עובד חסום נשאר בסידור וברשימות).</div>
         <div class="item-list" id="emp-list"></div>
       </div>
       </div>
@@ -3905,14 +3958,15 @@ async function _handleAuth(){
     // Check if employee already exists - preserve role and position
     let existingEmp=null;
     try{
-      const {data:empData}=await sb.from('employees').select('role,position_percent').eq('email',email).maybeSingle();
+      const {data:empData}=await sb.from('employees').select('role,position_percent,status').eq('email',email).maybeSingle();
       existingEmp=empData;
     }catch(e){}
     const preservedRole=existingEmp?.role||'employee';
     const preservedPos=existingEmp?.position_percent||100;
     await sb.from('employees').delete().eq('email',email);
-    // New registrations always start as 'pending' for manager approval
-    const newStatus = 'pending';
+    // New registrations start as 'pending' for manager approval.
+    // משתמש שנוצר/אושר ע"י מנהל נשאר מאושר; משתמש חסום נשאר חסום (לא עוקף חסימה ע"י הרשמה מחדש)
+    const newStatus = existingEmp?.status==='approved' ? 'approved' : existingEmp?.status==='rejected' ? 'rejected' : 'pending';
     const {error:empErr}=await sb.from('employees').insert({full_name:name,email,role:preservedRole,department_id:deptId||null,position_percent:preservedPos,phone:phone||null,status:newStatus});
     if(empErr){
       console.error('employee insert error:',empErr.message);
@@ -4110,6 +4164,7 @@ async function initApp(user){
     showApprovalRejectedScreen(currentEmp);
     return;
   }
+  startBlockWatch();
   // Auto-register in vacation app Firebase
   document.getElementById('auth-screen').style.display='none';
   showHub();
@@ -6618,6 +6673,10 @@ async function lozRenderEditorsListSettings(){
 
 function renderSettings(){
   const isSecondary = window._mgrType === 'secondary';
+  try{
+    const cuDept=document.getElementById('cu-dept');
+    if(cuDept){ const keep=cuDept.value; cuDept.innerHTML='<option value="">בחר מחלקה...</option>'+departments.map(d=>`<option value="${d.id}">${d.name}</option>`).join(''); if(keep) cuDept.value=keep; }
+  }catch(_){}
   // Show broadcast section only for primary manager (אודי)
   const bcastSec = document.getElementById('broadcast-set-sec');
   if(bcastSec) bcastSec.style.display = isSecondary ? 'none' : '';
@@ -6626,7 +6685,7 @@ function renderSettings(){
     if(isSecondary){
       const h3 = sec.querySelector('h3');
       const title = h3?.textContent||'';
-      const allowed = title.includes('פרילנסרים') || title.includes('עובדים רשומים');
+      const allowed = title.includes('פרילנסרים') || title.includes('עובדים רשומים') || title.includes('יצירת משתמש');
       sec.style.display = allowed ? '' : 'none';
     } else {
       sec.style.display = '';
@@ -6697,12 +6756,13 @@ function renderSettings(){
       const dEmps=employees.filter(e=>e.department_id===d.id);
       if(!dEmps.length) return;
       eHtml+=`<div style="font-size:11px;font-weight:700;color:${d.color};margin:10px 0 4px;padding:4px 8px;background:${d.color}18;border-radius:6px;border-right:3px solid ${d.color}">${d.name} (${dEmps.length})</div>`;
-      eHtml+=dEmps.map(emp=>`<div class="item-row">
+      eHtml+=dEmps.map(emp=>`<div class="item-row"${emp.status==='rejected'?' style="background:#fff5f5"':''}>
         <div class="item-info">
           <div class="emp-av" style="background:${d.color};width:28px;height:28px;font-size:11px">${emp.full_name[0]}</div>
           <div>
             <input value="${emp.full_name}" onblur="updateEmpName('${emp.id}',this.value)"
               style="border:1px solid #e2e8f0;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;width:140px;font-family:inherit;display:block;margin-bottom:2px" />
+            ${empBlockedTag(emp)}
             <div style="font-size:11px;color:#64748b">${emp.email}</div>
             <div style="font-size:10px;color:#94a3b8">${ROLE_HEB[emp.role]||'עובד'} · ${emp.position_percent}%</div>
           </div>
@@ -6719,6 +6779,7 @@ function renderSettings(){
           <input type="number" value="${emp.position_percent}" min="10" max="100"
             style="width:52px;padding:4px 6px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;font-family:inherit"
             onchange="updatePos('${emp.id}',this.value)" />
+          ${empBlockBtn(emp)}
           <button class="btn-del" onclick="delEmp('${emp.id}')">מחק</button>
         </div></div>`).join('');
     });
@@ -6726,12 +6787,13 @@ function renderSettings(){
     const noDept=employees.filter(e=>!e.department_id);
     if(noDept.length){
       eHtml+=`<div style="font-size:11px;font-weight:700;color:#94a3b8;margin:10px 0 4px;padding:4px 8px;background:#f1f5f9;border-radius:6px">ללא מחלקה (${noDept.length})</div>`;
-      eHtml+=noDept.map(emp=>`<div class="item-row">
+      eHtml+=noDept.map(emp=>`<div class="item-row"${emp.status==='rejected'?' style="background:#fff5f5"':''}>
         <div class="item-info">
           <div class="emp-av" style="background:#64748b;width:28px;height:28px;font-size:11px">${emp.full_name[0]}</div>
           <div>
             <input value="${emp.full_name}" onblur="updateEmpName('${emp.id}',this.value)"
               style="border:1px solid #e2e8f0;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;width:140px;font-family:inherit;display:block;margin-bottom:2px" />
+            ${empBlockedTag(emp)}
             <div style="font-size:11px;color:#64748b">${emp.email}</div>
           </div>
         </div>
@@ -6744,6 +6806,7 @@ function renderSettings(){
             <option value="employee" ${emp.role==='employee'?'selected':''}>עובד</option>
             <option value="team_lead" ${emp.role==='team_lead'?'selected':''}>ראש צוות</option>
           </select>
+          ${empBlockBtn(emp)}
           <button class="btn-del" onclick="delEmp('${emp.id}')">מחק</button>
         </div></div>`).join('');
     }
@@ -6888,6 +6951,75 @@ async function delEmp(id){
   }catch(e){
     console.error('delEmp error',e);
     showToast('שגיאה במחיקה','');
+  }
+}
+
+// ── חסימת עובד מכניסה — משנה רק את הסטטוס. העובד נשאר בכל הרשימות, בסידור ובהיסטוריה ──
+function empBlockedTag(emp){
+  return emp.status==='rejected'?'<div style="display:inline-block;font-size:11px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:1px 8px;margin-bottom:2px">🚫 עובד חסום לכניסה</div>':'';
+}
+function empBlockBtn(emp){
+  if(!(isMgr && window._mgrType==='primary')) return '';
+  return emp.status==='rejected'
+    ? `<button class="btn-add" style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;padding:4px 10px;font-size:12px" onclick="setEmpBlocked('${emp.id}',false)">✅ שחרר</button>`
+    : `<button class="btn-add" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:4px 10px;font-size:12px" onclick="setEmpBlocked('${emp.id}',true)">🚫 חסום</button>`;
+}
+async function setEmpBlocked(id,block){
+  if(!(isMgr && window._mgrType==='primary')){ showToast('רק המנהל הראשי יכול לחסום','error'); return; }
+  const emp=employees.find(e=>e.id===id); const name=emp?.full_name||'';
+  if(block && !confirm(`לחסום את ${name} מכניסה לאפליקציה?\n\nהעובד נשאר בסידור, ברשימות ובהיסטוריה — רק לא יוכל להיכנס.`)) return;
+  try{
+    const {error}=await sb.from('employees').update({status: block?'rejected':'approved'}).eq('id',id);
+    if(error) throw error;
+    await loadAll(); renderSettings();
+    showToast(block?`🚫 ${name} חסום/ה לכניסה`:`✅ ${name} שוחרר/ה — יכול/ה להיכנס שוב`,'success');
+  }catch(e){ console.error('setEmpBlocked',e); showToast('שגיאה: '+(e.message||e),'error'); }
+}
+
+// ── יצירת משתמש ע"י מנהל (אודי / אפרת) ──
+async function createEmployeeAccount(){
+  if(!isMgr){ showToast('אין הרשאה','error'); return; }
+  const g=id=>(document.getElementById(id)?.value||'').trim();
+  const name=g('cu-name'), email=g('cu-email').toLowerCase(), phone=g('cu-phone'), pass=g('cu-pass');
+  const deptId=g('cu-dept')||null, role=g('cu-role')||'employee';
+  let pos=parseInt(g('cu-pos'),10); if(isNaN(pos)||pos<10) pos=100; if(pos>100) pos=100;
+  const errEl=document.getElementById('cu-err'), btn=document.getElementById('cu-btn');
+  const bad=m=>{ if(errEl){errEl.textContent=m;errEl.style.display='block';} };
+  if(!name) return bad('נא למלא שם מלא');
+  if(!email.includes('@')||!email.includes('.')) return bad('כתובת מייל לא תקינה');
+  if(pass.length<6) return bad('הסיסמה חייבת להכיל לפחות 6 תווים');
+  if(!deptId) return bad('נא לבחור מחלקה');
+  if(errEl) errEl.style.display='none';
+  if(btn){ btn.disabled=true; btn.textContent='יוצר...'; }
+  try{
+    // 1) חשבון התחברות — בלקוח זמני כדי לא לפגוע בחיבור של המנהל
+    let accountNote='';
+    const tmp=createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'olphanim-create-user-tmp'}});
+    const su=await tmp.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+    if(su.error){
+      const m=su.error.message||'';
+      if(m.includes('already registered')||m.includes('already been registered')||m.includes('already exists')){
+        accountNote=' (למייל הזה כבר יש חשבון — הסיסמה הקיימת שלו נשארת)';
+      } else throw su.error;
+    }
+    // 2) רשומת עובד — מאושרת
+    const row={full_name:name,email,role,department_id:deptId,position_percent:pos,status:'approved'};
+    if(phone) row.phone=phone;
+    const {data:ex}=await sb.from('employees').select('id').eq('email',email).maybeSingle();
+    let res= ex?.id ? await sb.from('employees').update(row).eq('id',ex.id) : await sb.from('employees').insert(row);
+    if(res.error && phone && (res.error.message||'').includes('phone')){
+      delete row.phone;
+      res= ex?.id ? await sb.from('employees').update(row).eq('id',ex.id) : await sb.from('employees').insert(row);
+    }
+    if(res.error) throw res.error;
+    ['cu-name','cu-email','cu-phone','cu-pass'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';});
+    await loadAll(); renderSettings();
+    showToast(`✅ ${name} נוצר/ה${accountNote}. כניסה עם ${email}`,'success');
+  }catch(e){
+    console.error('createEmployeeAccount',e);
+    bad('שגיאה ביצירה: '+(e.message||e));
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent='צור משתמש'; }
   }
 }
 
@@ -7839,80 +7971,62 @@ async function repAction(reqId,action,reason=''){
 
 // Calendar
 function renderCal(cid,year,month,reqs){
+  // לוח חודשי: כל חופשה = פס רציף אחד; חגים = ניאון כחול, ימי זיכרון = ניאון אפור
   const c=document.getElementById(cid);if(!c)return;c.innerHTML='';
   DH.forEach(d=>{const el=document.createElement('div');el.className='cal-day-name';el.textContent=d;c.appendChild(el);});
-  const fd=new Date(year,month,1).getDay(),dm=new Date(year,month+1,0).getDate(),td=new Date();
-  for(let i=0;i<fd;i++){const el=document.createElement('div');el.className='cal-day other-month';c.appendChild(el);}
-  for(let d=1;d<=dm;d++){
-    const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const isT=td.getFullYear()===year&&td.getMonth()===month&&td.getDate()===d;
-    const hol=IL_HOLIDAYS[ds];
-    const de=document.createElement('div');
-    de.className='cal-day'+(isT?' today':'')+(hol?' holiday':'');
-    if(hol){
-      de.style.border='2px solid #0038b8';
-
-    }
-    const ne=document.createElement('div');ne.className='cal-day-num';ne.textContent=d;ne.style.position='relative';ne.style.zIndex='3';de.appendChild(ne);
-    // Holiday label - centered at top, same line as date
-    if(hol){
-      const hl=document.createElement('div');
-      hl.style.cssText='font-size:8px;color:#0038b8;font-weight:700;padding:1px 3px;text-align:center;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;';
-      hl.textContent='✡ '+hol;
-      de.insertBefore(hl, de.firstChild);
-    }
-    const dr=reqs.filter(r=>ds>=r.start&&ds<=r.end&&r.status!=='rejected');
-    // Create a container for events in 2 columns
-    const evContainer = document.createElement('div');
-    evContainer.style.cssText='display:flex;flex-wrap:wrap;gap:1px;position:relative;z-index:2;';
-    // במובייל מציגים פחות שמות (כל שם בשורה משלו), בדסקטופ - 6 בגריד 2 עמודות
-    const isMobile = window.matchMedia && window.matchMedia('(max-width:600px)').matches;
-    const maxShow = isMobile ? 3 : 6;
-    dr.slice(0,maxShow).forEach((r, index)=>{
-      const ev=document.createElement('div');
-      ev.className=`cal-event req-ev ${r.status}`;
-      // תג צבע מותאם אישית גלוי רק לאודי (מנהל ראשי). כל השאר — אפרת, עובדים, צופים —
-      // רואים את ברירת המחדל לפי סטטוס: ירוק=מאושר, צהוב=ממתין.
-      if(r.color && window._mgrType==='primary'){
-        ev.style.background=r.color;
-        ev.style.color=vacTextColor(r.color);
+  const pad=n=>String(n).padStart(2,'0');
+  const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+  const isMobile=window.matchMedia&&window.matchMedia('(max-width:600px)').matches;
+  const maxLanes=isMobile?4:6;
+  const td=dstr(new Date());
+  const isMem=h=>/השואה|הזיכרון/.test(h);
+  const list=reqs.filter(r=>r.status!=='rejected'&&r.start&&r.end);
+  const first=new Date(year,month,1),last=new Date(year,month+1,0);
+  let w0=addD(first,-first.getDay());
+  while(w0<=last){
+    const days=[0,1,2,3,4,5,6].map(i=>addD(w0,i)),S=days.map(dstr),wS=S[0],wE=S[6];
+    // פסים לשבוע — שיבוץ לנתיבים
+    const segs=list.filter(r=>r.start<=wE&&r.end>=wS).map(r=>({r,s:r.start<wS?0:S.indexOf(r.start),e:r.end>wE?6:S.indexOf(r.end)}))
+      .filter(g=>g.s>=0&&g.e>=0).sort((a,b)=>a.s-b.s||(b.e-b.s)-(a.e-a.s));
+    const ends=[];segs.forEach(g=>{let l=ends.findIndex(x=>x<g.s);if(l<0){l=ends.length;ends.push(-1);}ends[l]=g.e;g.lane=l;});
+    const lanes=Math.min(ends.length,maxLanes);
+    const hidden=[0,0,0,0,0,0,0];
+    segs.forEach(g=>{if(g.lane>=maxLanes)for(let i=g.s;i<=g.e;i++)hidden[i]++;});
+    const wk=document.createElement('div');wk.className='vcal-week';
+    wk.style.gridTemplateRows=['20px'].concat(Array(lanes).fill('var(--vcal-lane)')).concat(['minmax(8px,auto)']).join(' ');
+    const lastRow=lanes+2;
+    days.forEach((d,i)=>{
+      const ds=S[i],hol=IL_HOLIDAYS[ds];
+      const de=document.createElement('div');
+      de.className='cal-day'+(d.getMonth()!==month?' other-month':'')+(ds===td?' today':'')+(hol?' holiday neon':'')+(hol&&isMem(hol)?' mem':'')+(hol&&hol.startsWith('ערב')?' eve':'');
+      de.style.gridColumn=i+1;
+      if(hol){const hl=document.createElement('div');hl.className='vcal-hlab holiday-label';hl.textContent=(isMem(hol)?'':'✡ ')+hol;hl.title=hol;de.appendChild(hl);}
+      const ne=document.createElement('div');ne.className='cal-day-num';ne.textContent=d.getDate();ne.style.position='relative';ne.style.zIndex='3';de.appendChild(ne);
+      wk.appendChild(de);
+      if(hidden[i]>0){
+        const dr=list.filter(r=>ds>=r.start&&ds<=r.end);
+        const m=document.createElement('div');m.className='vcal-more';m.style.gridColumn=i+1;m.style.gridRow=lastRow;
+        m.textContent=`+${hidden[i]}`;m.dir='ltr';m.title='לחץ לראות את כל העובדים';m.onclick=()=>showDayDetails(ds,dr);
+        wk.appendChild(m);
       }
-      // Show only first name to save space
-      const firstName=r.name.split(' ')[0];
-      ev.textContent=firstName;
-      ev.title=`${r.name} — ${fmt(r.start)} עד ${fmt(r.end)}`;
-      // בקשה שבוטלה ע"י העובד — קו חוצה ועמעום (גלוי רק למנהלים/צופים)
-      if(vacIsCancelled(r)){
-        ev.style.textDecoration='line-through';
-        ev.style.opacity='0.5';
-        ev.style.fontStyle='italic';
-        ev.title=`בוטל ע"י העובד · ${r.name} — ${fmt(r.start)} עד ${fmt(r.end)}`;
-      }
-      ev.onclick=()=>showEvt(r);
-      ev.style.position='relative';
-      ev.style.zIndex='2';
-      // במובייל - שורה מלאה לכל שם; בדסקטופ - 2 בשורה
-      if(!isMobile) ev.style.flex='0 0 48%';
-      // Add red warning dot if there's overlap (multiple people on same day)
-      if(dr.length > 1){
-        const dot = document.createElement('span');
-        dot.style.cssText = `position:absolute;top:1px;left:2px;width:5px;height:5px;border-radius:50%;background:#ff0000;box-shadow:0 0 3px rgba(255,0,0,0.6);`;
-        dot.title = `⚠️ חפיפה: ${dr.length} עובדים באותו תאריך`;
-        ev.appendChild(dot);
-      }
-      evContainer.appendChild(ev);
     });
-    de.appendChild(evContainer);
-    // Show "+X more" that opens modal with all names
-    if(dr.length>maxShow){
-      const m=document.createElement('div');
-      m.style.cssText='font-size:'+(isMobile?'8px':'10px')+';color:var(--orange);font-weight:700;padding:1px 3px;cursor:pointer;background:rgba(255,107,0,0.1);border-radius:3px;display:inline-block;margin-top:1px;position:relative;z-index:2;';
-      m.textContent=`+${dr.length-maxShow}`;
-      m.onclick=()=>showDayDetails(ds, dr);
-      m.title='לחץ לראות את כל העובדים';
-      de.appendChild(m);
-    }
-    c.appendChild(de);
+    segs.forEach(g=>{
+      if(g.lane>=maxLanes)return;
+      const r=g.r,b=document.createElement('div');
+      b.className='vcal-bar '+(r.status==='approved'?'approved':'pending');
+      b.style.gridColumn=`${g.s+1}/${g.e+2}`;b.style.gridRow=g.lane+2;
+      b.classList.add(r.start>=wS?'r-s':'c-s');b.classList.add(r.end<=wE?'r-e':'c-e');
+      // תג צבע מותאם אישית גלוי רק לאודי (מנהל ראשי)
+      if(r.color&&window._mgrType==='primary'){b.style.background=r.color;b.style.color=vacTextColor(r.color);}
+      b.textContent=(r.name||'').split(' ')[0];
+      b.title=`${r.name} — ${fmt(r.start)} עד ${fmt(r.end)}`;
+      if(typeof vacIsCancelled==='function'&&vacIsCancelled(r)){b.classList.add('cancelled');b.title=`בוטל ע"י העובד · ${b.title}`;}
+      b.onclick=()=>showEvt(r);
+      wk.appendChild(b);
+    });
+    c.appendChild(wk);
+    w0=addD(w0,7);
   }
 }
 function renderDeptCalendar(){
@@ -7990,7 +8104,37 @@ function showEvt(req){
   const[si,sl,sc]=sm[req.status]||sm.pending;
   const rm={recommended:'👍 ממולץ לאישור',not_recommended:'👎 לא מומלץ'};
   document.getElementById('event-modal-content').innerHTML=`<div style="display:grid;gap:11px;font-size:15px"><div style="display:flex;justify-content:space-between"><strong>👤 שם:</strong><span>${req.name}</span></div><div style="display:flex;justify-content:space-between"><strong>🏢 מחלקה:</strong><span>${req.dept}</span></div><div style="display:flex;justify-content:space-between"><strong>📅 תאריכים:</strong><span>${fmt(req.start)} — ${fmt(req.end)}</span></div><div><strong>📝 סיבה:</strong><p style="margin-top:5px;background:var(--bg);padding:9px;border-radius:7px;font-size:14px">${req.reason}</p></div><div style="display:flex;justify-content:space-between;align-items:center"><strong>📊 סטטוס:</strong><span class="status-badge ${sc}">${si} ${sl}</span></div>${req.recommendation?`<div style="display:flex;justify-content:space-between"><strong>💬 המלצה:</strong><span>${rm[req.recommendation]}</span></div>`:''}</div>`;
+  try{ document.getElementById('event-modal-content').insertAdjacentHTML('beforeend', vacEvtActions(req)); }catch(e){ console.warn('vacEvtActions',e); }
   document.getElementById('event-modal').classList.add('open');
+}
+// כפתורי פעולה בכרטיס פרטי בקשה — אותן פונקציות ואותן הרשאות כמו בטבלת הבקשות
+function vacEvtCanRecommend(reqDept){
+  if(window._mgrType!=='secondary') return false;
+  const SEC=(typeof SECONDARY_LEAD_DEPTS!=='undefined')?SECONDARY_LEAD_DEPTS:['נתב','ע.במאי'];
+  const names=(window.departments||[]).filter(d=>SEC.some(n=>(d.name||'').includes(n))).map(d=>d.name);
+  const rd=reqDept||'';
+  return names.some(n=>rd===n||(typeof normDept==='function'&&normDept(rd)===normDept(n))||rd.includes(n)||n.includes(rd));
+}
+function vacEvtActions(req){
+  if(!req||!req.id||!isAdmin) return '';
+  const full=(DB.requests||[]).find(r=>r.id===req.id)||req;
+  const id=String(full.id).replace(/'/g,"\\'");
+  const go=(fn)=>`closeEventModal();${fn}`;
+  if(window._mgrType==='secondary'){
+    if(full.status==='pending'&&vacEvtCanRecommend(full.dept)) return `<div class="evt-acts">
+      <button class="action-btn btn-recommend" onclick="${go(`openRepReasonModal('${id}','recommended')`)}">👍 ממליצה</button>
+      <button class="action-btn btn-not-recommend" onclick="${go(`openRepReasonModal('${id}','not_recommended')`)}">👎 לא ממליצה</button></div>`;
+    return `<div class="evt-acts" style="justify-content:center;color:#64748b;font-size:12px">👁 צפייה בלבד</div>`;
+  }
+  if(window._mgrType!=='primary') return '';
+  if(typeof vacIsCancelled==='function'&&vacIsCancelled(full)) return `<div class="evt-acts">
+      <button class="action-btn" style="background:#fee;color:#c00;border:1px solid #fcc" onclick="${go(`adminDeleteRequest('${id}')`)}">🗑️ הסר לצמיתות</button></div>`;
+  return `<div class="evt-acts">
+      <button class="action-btn btn-approve" onclick="${go(`openApproveColorModal('${id}')`)}">✅ אשר</button>
+      <button class="action-btn btn-reject" onclick="${go(`adminAction('${id}','rejected')`)}">❌ דחה</button>
+      <button class="action-btn" style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;flex:0 0 auto" onclick="${go(`adminEditRequestDates('${id}')`)}">✏️ תאריכים</button>
+      <button class="action-btn" style="background:#fee;color:#c00;border:1px solid #fcc;flex:0 0 auto;min-width:0" title="מחיקה" onclick="${go(`adminDeleteRequest('${id}')`)}">🗑️</button>
+    </div>`;
 }
 function closeEventModal(){document.getElementById('event-modal').classList.remove('open');}
 
@@ -11830,10 +11974,10 @@ function showApprovalRejectedScreen(emp){
   scr.innerHTML = `
     <div style="font-size:5rem;margin-bottom:20px;">🚫</div>
     <div style="font-size:1.6rem;font-weight:800;color:#ff5566;text-shadow:0 0 14px rgba(255,85,102,0.6);margin-bottom:14px;">
-      הגישה לא אושרה
+      כניסה לא מורשית
     </div>
     <div style="font-size:1rem;color:#ddaeae;margin-bottom:36px;line-height:1.6;max-width:480px;">
-      אנא פנה למנהל לבירור.
+      לבירור יש לפנות למנהל.
     </div>
     <button onclick="approvalLogout()" style="
       padding:10px 22px;
@@ -11846,6 +11990,25 @@ function showApprovalRejectedScreen(emp){
     ">התנתק</button>
   `;
   scr.style.display = 'flex';
+}
+
+// בדיקה שקטה אם עובד מחובר נחסם בינתיים — כל 3 דקות + בחזרה ללשונית (שורה אחת, תעבורה זניחה)
+let _blockWatchTimer=null;
+function startBlockWatch(){
+  if(_blockWatchTimer) return;
+  const check=async()=>{
+    try{
+      if(isMgr||!currentEmp||!currentEmp.email) return;
+      const {data,error}=await sb.from('employees').select('status').eq('email',currentEmp.email).maybeSingle();
+      if(!error&&data?.status==='rejected'){
+        clearInterval(_blockWatchTimer);_blockWatchTimer=null;
+        try{ if(typeof window.stopPolling==='function') window.stopPolling(); }catch(_){}
+        showApprovalRejectedScreen(currentEmp);
+      }
+    }catch(e){}
+  };
+  _blockWatchTimer=setInterval(check,180000);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&_blockWatchTimer) check(); });
 }
 
 async function approvalLogout(){
