@@ -3061,6 +3061,13 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <div class="item-list" id="freelancer-list"></div>
       </div>
       </div>
+      <div class="set-sec collapsed" id="usage-settings-sec">
+        <h3 onclick="toggleSetSec(this)">📊 שימוש באפליקציה</h3>
+        <div class="set-sec-body">
+        <div class="notice n-info" style="margin-bottom:14px">💡 מי נכנס לסידור, ללוח החופשות, ללוז ולאנשי הקשר — ב-30 הימים האחרונים. כל מסך נספר פעם אחת ביום לכל עובד.</div>
+        <button class="btn-add" style="width:100%" onclick="openUsageReport()">📊 פתח דוח שימוש</button>
+      </div>
+      </div>
       <div class="set-sec collapsed" id="create-user-sec">
         <h3 onclick="toggleSetSec(this)">➕ יצירת משתמש חדש</h3>
         <div class="set-sec-body">
@@ -4165,6 +4172,7 @@ async function initApp(user){
     return;
   }
   startBlockWatch();
+  try{ logUsage('login'); }catch(_){}
   // Auto-register in vacation app Firebase
   document.getElementById('auth-screen').style.display='none';
   showHub();
@@ -7023,9 +7031,164 @@ async function createEmployeeAccount(){
   }
 }
 
+
+// ═══ מעקב שימוש באפליקציה — כל מסך נרשם פעם אחת ביום לכל עובד (טבלה app_usage) ═══
+function _usageDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function logUsage(feature){
+  try{
+    if(!feature||isMgr||!currentEmp||!currentEmp.email) return;
+    const email=String(currentEmp.email).toLowerCase(), day=_usageDay();
+    const key='usage:'+day+':'+email+':'+feature;
+    try{ if(localStorage.getItem(key)) return; }catch(_){}
+    const dept=(departments||[]).find(d=>d.id===currentEmp.department_id);
+    sb.from('app_usage').upsert({day,email,name:currentEmp.full_name||'',dept:dept?.name||'',feature},{onConflict:'day,email,feature',ignoreDuplicates:true})
+      .then(({error})=>{ if(!error){ try{ localStorage.setItem(key,'1'); }catch(_){} } });
+  }catch(e){}
+}
+
+const USAGE_F=[
+  {id:'login',n:'כניסה לאפליקציה',i:'🔑',c:'#64748b'},
+  {id:'schedule',n:'סידור',i:'📅',c:'#8b5cf6'},
+  {id:'vacation',n:'לוח חופשות',i:'🏖',c:'#10b981'},
+  {id:'loz',n:'לוז',i:'📋',c:'#f97316'},
+  {id:'contacts',n:'אנשי קשר',i:'📞',c:'#06b6d4'},
+];
+const _UZ={per:7,dept:'all',sel:'vacation',sort:{k:'login',dir:-1},emp:[],days:30};
+async function openUsageReport(){
+  if(!(isMgr && window._mgrType==='primary')){ showToast('אין הרשאה','error'); return; }
+  let ov=document.getElementById('usage-ov');
+  if(!ov){
+    ov=document.createElement('div'); ov.id='usage-ov';
+    ov.innerHTML=`<style>
+      #usage-ov{position:fixed;inset:0;z-index:9995;background:#FFF8F2;overflow:auto;font-family:'Heebo',sans-serif;color:#1e293b;direction:rtl}
+      #usage-ov .uz-wrap{max-width:1100px;margin:0 auto;padding:16px}
+      #usage-ov .uz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+      #usage-ov h2{font-size:21px;margin:0}
+      #usage-ov .uz-close{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:7px 16px;font:700 13px inherit;cursor:pointer}
+      #usage-ov .uz-sub{color:#64748b;font-size:13px;margin:2px 0 14px}
+      #usage-ov .uz-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+      #usage-ov .uz-seg{display:flex;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:3px}
+      #usage-ov .uz-seg button{border:none;background:none;padding:6px 14px;border-radius:999px;font:700 13px inherit;cursor:pointer;color:#64748b}
+      #usage-ov .uz-seg button.on{background:#F97316;color:#fff}
+      #usage-ov select{font:600 13px inherit;padding:7px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+      #usage-ov .uz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+      #usage-ov .uz-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;cursor:pointer}
+      #usage-ov .uz-kpi.on{border-color:#F97316;box-shadow:0 0 0 2px rgba(249,115,22,.15)}
+      #usage-ov .uz-kpi .t{font-size:13px;font-weight:700;color:#64748b}
+      #usage-ov .uz-kpi .n{font-size:28px;font-weight:800;margin-top:2px;line-height:1.1}
+      #usage-ov .uz-kpi .n small{font-size:13px;color:#64748b;font-weight:600}
+      #usage-ov .uz-kpi .p{font-size:12px;color:#64748b}
+      #usage-ov .uz-spark{display:flex;align-items:flex-end;gap:2px;height:34px;margin-top:8px}
+      #usage-ov .uz-spark i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+      #usage-ov .uz-g2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+      #usage-ov .uz-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px}
+      #usage-ov .uz-card h3{margin:0 0 10px;font-size:15px}
+      #usage-ov table{width:100%;border-collapse:collapse;font-size:13px}
+      #usage-ov th{font-size:12px;color:#64748b;font-weight:700;text-align:center;padding:6px 4px;border-bottom:1px solid #e2e8f0;cursor:pointer;white-space:nowrap}
+      #usage-ov th:first-child,#usage-ov td:first-child{text-align:right}
+      #usage-ov td{padding:6px 4px;border-bottom:1px solid #f1f5f9;text-align:center}
+      #usage-ov tr.r{cursor:pointer} #usage-ov tr.r:hover td{background:#fff7ed}
+      #usage-ov .who{display:flex;align-items:center;gap:8px}
+      #usage-ov .av{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center;flex:0 0 auto}
+      #usage-ov .dn{font-size:11px;color:#64748b}
+      #usage-ov .cell{display:inline-block;min-width:30px;padding:3px 6px;border-radius:7px;font-weight:800;font-size:12px}
+      #usage-ov .zero{color:#cbd5e1}
+      #usage-ov .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fee2e2;color:#b91c1c}
+      #usage-ov .nm{font-size:13px;padding:5px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:6px}
+      #usage-ov .uz-dim{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:2}
+      #usage-ov .uz-dim.open{opacity:1;pointer-events:auto}
+      #usage-ov .uz-drawer{position:fixed;top:0;bottom:0;left:0;width:min(420px,94vw);background:#fff;box-shadow:8px 0 40px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:3;padding:18px;overflow:auto}
+      #usage-ov .uz-drawer.open{transform:none}
+      #usage-ov .uz-x{position:absolute;top:12px;left:12px;border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;cursor:pointer}
+      #usage-ov .uz-tl{display:grid;grid-template-columns:90px repeat(30,1fr);gap:2px;align-items:center;margin-top:12px;font-size:11px}
+      #usage-ov .uz-tl i{height:14px;border-radius:3px;background:#f1f5f9}
+      @media(max-width:820px){#usage-ov .uz-g2{grid-template-columns:1fr} #usage-ov .hm{display:none}}
+    </style>
+    <div class="uz-wrap">
+      <div class="uz-top"><h2>📊 שימוש באפליקציה</h2><button class="uz-close" onclick="closeUsageReport()">✕ סגור</button></div>
+      <div class="uz-sub">כל מסך נספר פעם אחת ביום לכל עובד · מנהלים (כניסה בקוד) לא נספרים</div>
+      <div id="uz-body"><div style="padding:30px;text-align:center;color:#64748b">טוען נתונים...</div></div>
+    </div>
+    <div class="uz-dim" id="uz-dim" onclick="usageCloseDrawer()"></div>
+    <div class="uz-drawer" id="uz-drawer"></div>`;
+    document.body.appendChild(ov);
+  }
+  ov.style.display='block';
+  const body=document.getElementById('uz-body');
+  try{
+    const from=new Date(); from.setDate(from.getDate()-(_UZ.days-1));
+    const {data,error}=await sb.from('app_usage').select('day,email,feature').gte('day',_usageDay(from)).limit(20000);
+    if(error) throw error;
+    const today=new Date(); today.setHours(0,0,0,0);
+    const idx=ds=>{const [y,m,d]=ds.split('-').map(Number);return _UZ.days-1-Math.round((today-new Date(y,m-1,d))/86400000);};
+    const byEmail={};
+    (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
+    _UZ.emp=(employees||[]).filter(e=>e.email&&e.status!=='pending').map(e=>{
+      const dept=(departments||[]).find(d=>d.id===e.department_id);
+      const u=byEmail[String(e.email).toLowerCase()]||{};
+      const days={};USAGE_F.forEach(f=>{days[f.id]=[...new Set(u[f.id]||[])].sort((a,b)=>a-b);});
+      return {id:e.id,name:e.full_name||e.email,dept:dept?.name||'ללא מחלקה',color:dept?.color||'#64748b',days};
+    });
+    _UZ.hasData=(data||[]).length>0;
+    usageRender();
+  }catch(e){
+    console.error('usage report',e);
+    const missing=/app_usage|relation|does not exist|schema cache/i.test(e.message||'');
+    body.innerHTML=`<div class="uz-card" style="text-align:center;padding:30px">${missing?'⚠️ טבלת השימוש עדיין לא קיימת ב-Supabase.<br><span class="dn">צריך להריץ פעם אחת את פקודת ה-SQL של app_usage.</span>':'שגיאה בטעינה: '+(e.message||e)}</div>`;
+  }
+}
+function closeUsageReport(){ const ov=document.getElementById('usage-ov'); if(ov) ov.style.display='none'; usageCloseDrawer(); }
+function usageRender(){
+  const Z=_UZ, F=USAGE_F, D=Z.days;
+  const inPer=d=>d>=D-Z.per;
+  const dl=d=>{const a=D-1-d;return a===0?'היום':a===1?'אתמול':`לפני ${a} ימים`;};
+  const cnt=(e,f)=>e.days[f].filter(inPer).length;
+  const last=(e,f)=>{const a=e.days[f];return a.length?a[a.length-1]:null;};
+  const E=Z.emp.filter(e=>Z.dept==='all'||e.dept===Z.dept);
+  const depts=[...new Set(Z.emp.map(e=>e.dept))];
+  const PERS=[[1,'היום'],[7,'7 ימים'],[30,'30 יום']];
+  const tot=Math.max(E.length,1);
+  let h=`<div class="uz-bar"><div class="uz-seg">${PERS.map(([v,l])=>`<button class="${v===Z.per?'on':''}" onclick="_UZ.per=${v};usageRender()">${l}</button>`).join('')}</div>
+    <select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
+    ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
+  h+=`<div class="uz-kpis">${F.map(f=>{
+    const users=E.filter(e=>cnt(e,f.id)>0).length;
+    const ser=[...Array(14)].map((_,k)=>E.filter(e=>e.days[f.id].includes(D-14+k)).length);const mx=Math.max(1,...ser);
+    return `<div class="uz-kpi${Z.sel===f.id?' on':''}" onclick="_UZ.sel='${f.id}';usageRender()"><div class="t">${f.i} ${f.n}</div>
+      <div class="n">${users}<small> / ${E.length} עובדים</small></div><div class="p">${Math.round(users/tot*100)}% נכנסו ${Z.per===1?'היום':'ב-'+Z.per+' הימים האחרונים'}</div>
+      <div class="uz-spark">${ser.map((v,k)=>`<i title="${dl(D-14+k)}: ${v}" style="height:${Math.max(6,v/mx*100)}%;background:${f.c};opacity:${k===13?1:.55}"></i>`).join('')}</div></div>`;}).join('')}</div>`;
+  const s=Z.sort;
+  const rows=[...E].sort((a,b)=>s.k==='name'?a.name.localeCompare(b.name,'he')*-s.dir:(cnt(a,s.k)-cnt(b,s.k))*s.dir||a.name.localeCompare(b.name,'he'));
+  h+=`<div class="uz-g2"><div class="uz-card"><h3>מי משתמש במה <span class="dn">· מספר ימים שנכנסו (${PERS.find(p=>p[0]===Z.per)[1]}) · לחץ על עובד לפירוט</span></h3><div style="overflow-x:auto"><table>
+    <tr><th onclick="usageSort('name')">עובד</th>${F.map(f=>`<th onclick="usageSort('${f.id}')">${f.i} <span class="hm">${f.n}</span>${s.k===f.id?(s.dir<0?' ▼':' ▲'):''}</th>`).join('')}<th class="hm">נראה לאחרונה</th></tr>
+    ${rows.map(e=>{const L=last(e,'login');return `<tr class="r" onclick="usageOpenDrawer('${e.id}')"><td><div class="who"><div class="av" style="background:${e.color}">${(e.name||'?')[0]}</div><div><div style="font-weight:700">${e.name}</div><div class="dn">${e.dept}</div></div></div></td>
+      ${F.map(f=>{const n=cnt(e,f.id),r=Math.min(n/Math.max(Z.per,1),1);return `<td>${n?`<span class="cell" style="background:${f.c}${Math.round(25+r*200).toString(16).padStart(2,'0')};color:${r>.5?'#fff':'#1e293b'}">${n}</span>`:'<span class="zero">—</span>'}</td>`;}).join('')}
+      <td class="dn hm">${L===null?'<span class="pill">אין נתונים</span>':dl(L)}</td></tr>`;}).join('')}
+    </table></div></div>`;
+  const f=F.find(x=>x.id===Z.sel), nv=E.filter(e=>cnt(e,Z.sel)===0);
+  h+=`<div class="uz-card"><h3>לא נכנסו ל${f.i} ${f.n} <span class="dn">(${nv.length})</span></h3>
+    ${nv.length?nv.map(e=>{const L=last(e,Z.sel);return `<div class="nm"><span>${e.name} <span class="dn">· ${e.dept}</span></span><span class="dn">${L===null?'אין כניסה ב-30 יום':'לאחרונה '+dl(L)}</span></div>`;}).join(''):'<div class="dn">כולם נכנסו 🎉</div>'}</div></div>`;
+  document.getElementById('uz-body').innerHTML=h;
+}
+function usageSort(k){ _UZ.sort={k,dir:_UZ.sort.k===k?-_UZ.sort.dir:-1}; usageRender(); }
+function usageOpenDrawer(id){
+  const e=_UZ.emp.find(x=>String(x.id)===String(id)); if(!e) return;
+  const D=_UZ.days, dl=d=>{const a=D-1-d;return a===0?'היום':a===1?'אתמול':`לפני ${a} ימים`;};
+  const dr=document.getElementById('uz-drawer');
+  dr.innerHTML=`<button class="uz-x" onclick="usageCloseDrawer()">✕</button>
+    <div class="who" style="margin-top:4px"><div class="av" style="background:${e.color};width:40px;height:40px;font-size:15px">${(e.name||'?')[0]}</div><div><div style="font-weight:800;font-size:18px">${e.name}</div><div class="dn">${e.dept}</div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${L===null?'אין כניסה':'לאחרונה: '+dl(L)}</div></div>`;}).join('')}</div>
+    <div style="font-weight:700;margin-top:16px;font-size:14px">30 הימים האחרונים</div>
+    <div class="uz-tl">${USAGE_F.map(f=>`<b>${f.i} ${f.n}</b>${[...Array(D)].map((_,d)=>`<i title="${dl(d)}" style="${e.days[f.id].includes(d)?'background:'+f.c:''}"></i>`).join('')}`).join('')}</div>
+    <div class="dn" style="display:flex;justify-content:space-between;margin-top:4px;padding-right:92px"><span>לפני 30 יום</span><span>היום</span></div>`;
+  dr.classList.add('open'); document.getElementById('uz-dim').classList.add('open');
+}
+function usageCloseDrawer(){ const d=document.getElementById('uz-drawer'); if(d) d.classList.remove('open'); const m=document.getElementById('uz-dim'); if(m) m.classList.remove('open'); }
+
 // ── NAV ──
 function showView(v,e){
   activeView=v;openDropdown=null;
+  try{ logUsage({schedule:'schedule',vacation:'vacation',loz:'loz'}[v]); }catch(_){}
   if(window.RainBG) window.RainBG.stop();   // גשם רץ רק ב-Hub/כניסה, לא בתצוגות
   ['schedule','stats','settings','vacation','loz'].forEach(x=>{const el=document.getElementById('view-'+x);if(el)el.style.display=x===v?(x==='vacation'?'flex':'block'):'none';});
   // Toggle body class so mobile flex-fill rules apply only when vacation is visible
@@ -11317,6 +11480,7 @@ function changeWeekNoAnim(d){
 
 // ── CONTACT VIEW ──
 function showContactView(){
+  try{ logUsage('contacts'); }catch(_){}
   let el=document.getElementById('contact-view');
   if(!el){
     el=document.createElement('div');
