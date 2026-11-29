@@ -2788,9 +2788,11 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <span class="hub-p-icon">📋</span>
         <span class="hub-p-label" style="color:#E8550A">לוז</span>
       </button>
-      <button class="hub-planet hub-p3" id="hub-contact-btn" onclick="hubGoZoom(event,'contact','#ff4466')" style="display:none">
-        <span class="hub-p-icon">📞</span>
-        <span class="hub-p-label" style="color:#ff6688">דף קשר</span>
+      <!-- דף קשר מוסתר זמנית: הכפתור והצבע נשארים, בלי כיתוב ובלי לחיצה.
+           להחזרה: אייקון 📞 ב-hub-p-icon + onclick="hubGoZoom(event,'contact','#ff4466')" + כיתוב "דף קשר" ב-hub-p-label + הסרת pointer-events:none -->
+      <button class="hub-planet hub-p3" id="hub-contact-btn" tabindex="-1" aria-hidden="true" style="display:none;pointer-events:none;cursor:default">
+        <span class="hub-p-icon"></span>
+        <span class="hub-p-label" style="color:#ff6688"></span>
       </button>
       <button class="hub-planet hub-p3" id="hub-contact-soon" style="display:none;opacity:0.4;cursor:not-allowed;filter:grayscale(0.5)" disabled>
         <span class="hub-p-icon">📞</span>
@@ -2867,7 +2869,7 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
   <div id="reg-f">
     <div class="fg"><label style="color:#5a6880">שם מלא</label><input type="text" id="a-name" placeholder="ישראל ישראלי" style="background:white;border-color:#c0cce0;color:#1a2030" /></div>
     <div class="fg"><label style="color:#5a6880">מחלקה</label><select id="a-dept" style="background:white;border-color:#c0cce0;color:#1a2030"><option value="">-- בחר מחלקה --</option></select></div>
-    <div class="fg"><label style="color:#5a6880">טלפון <span style="color:#ef4444">*</span></label><input type="tel" id="a-phone" placeholder="050-0000000" dir="ltr" style="background:white;border-color:#c0cce0;color:#1a2030" /></div>
+    <div class="fg" style="display:none"><label style="color:#5a6880">טלפון</label><input type="tel" id="a-phone" placeholder="050-0000000" dir="ltr" style="background:white;border-color:#c0cce0;color:#1a2030" /></div>
   </div>
   <button class="btn-p" id="a-btn" onclick="primeAudio();handleAuth()" style="animation:onair 1.2s ease-in-out infinite;font-size:20px;font-weight:900;letter-spacing:6px;border:2px solid #ff2200">ON AIR</button>
   <!-- כניסת מנהל — ממש מתחת ל-ON AIR -->
@@ -3885,7 +3887,6 @@ async function _handleAuth(){
     const phone=(document.getElementById('a-phone')?.value||'').trim();
     if(!name){setMsg('נא למלא שם מלא');return;}
     if(!dept){setMsg('נא לבחור מחלקה');return;}
-    if(!phone){setMsg('נא למלא מספר טלפון');return;}
     let authData;
 
     // נסה קודם להתחבר — אם המייל קיים ייכנס
