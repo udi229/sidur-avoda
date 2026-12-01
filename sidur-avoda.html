@@ -2789,9 +2789,9 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <span class="hub-p-label" style="color:#E8550A">לוז</span>
       </button>
       <!-- דף קשר מוסתר זמנית: הכפתור והצבע נשארים, בלי כיתוב ובלי לחיצה.
-           להחזרה: אייקון 📞 ב-hub-p-icon + onclick="hubGoZoom(event,'contact','#ff4466')" + כיתוב "דף קשר" ב-hub-p-label + הסרת pointer-events:none -->
+           להחזרה: onclick="hubGoZoom(event,'contact','#ff4466')" + כיתוב "דף קשר" ב-hub-p-label + הסרת pointer-events:none -->
       <button class="hub-planet hub-p3" id="hub-contact-btn" tabindex="-1" aria-hidden="true" style="display:none;pointer-events:none;cursor:default">
-        <span class="hub-p-icon"></span>
+        <span class="hub-p-icon">📞</span>
         <span class="hub-p-label" style="color:#ff6688"></span>
       </button>
       <button class="hub-planet hub-p3" id="hub-contact-soon" style="display:none;opacity:0.4;cursor:not-allowed;filter:grayscale(0.5)" disabled>
@@ -4171,7 +4171,7 @@ async function initApp(user){
   }
   if(currentEmp && currentEmp.status === 'rejected'){
     // נכנס בעבר ונחסם → "שגיאת חיבור" מוסווית. נדחה בהרשמה (מעולם לא נכנס) → "משתמש לא מאושר"
-    if(currentEmp.last_seen) showApprovalRejectedScreen(currentEmp);
+    if(currentEmp.last_seen){ showApprovalRejectedScreen(currentEmp); logBlockedAttempt(); }
     else showNotApprovedScreen(currentEmp);
     return;
   }
@@ -6685,6 +6685,9 @@ async function lozRenderEditorsListSettings(){
 
 function renderSettings(){
   const isSecondary = window._mgrType === 'secondary';
+  if(!isSecondary && (employees||[]).some(e=>e.status==='rejected') && Date.now()-_blkAttAt>60000 && !_blkAttLoading){
+    loadBlockedAttempts().then(()=>{ try{ renderSettings(); }catch(_){} });
+  }
   try{
     const cuDept=document.getElementById('cu-dept');
     if(cuDept){ const keep=cuDept.value; cuDept.innerHTML='<option value="">בחר מחלקה...</option>'+departments.map(d=>`<option value="${d.id}">${d.name}</option>`).join(''); if(keep) cuDept.value=keep; }
@@ -6970,7 +6973,9 @@ async function delEmp(id){
 function empBlockedTag(emp){
   if(emp.status!=='rejected') return '';
   const t = emp.last_seen ? '🚫 עובד חסום לכניסה' : '⛔ משתמש לא מאושר';
-  return '<div style="display:inline-block;font-size:11px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:1px 8px;margin-bottom:2px">'+t+'</div>';
+  const att=_blkAtt[String(emp.email||'').toLowerCase()]||[];
+  const attTxt = att.length ? `<div style="font-size:11px;color:#b91c1c;margin-bottom:2px">⚠️ ניסה להתחבר ${_fmtWhen(att[0])}${att.length>1?` · ${att.length} ניסיונות ב-30 יום`:''}</div>` : '';
+  return '<div style="display:inline-block;font-size:11px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:1px 8px;margin-bottom:2px">'+t+'</div>'+attTxt;
 }
 function empBlockBtn(emp){
   if(!(isMgr && window._mgrType==='primary')) return '';
@@ -7052,6 +7057,38 @@ function logUsage(feature){
   }catch(e){}
 }
 
+function _fmtWhen(iso){
+  if(!iso) return '';
+  const d=new Date(iso); if(isNaN(d)) return '';
+  const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const today=new Date(); today.setHours(0,0,0,0);
+  const day=new Date(d); day.setHours(0,0,0,0);
+  const diff=Math.round((today-day)/86400000);
+  return diff===0?'היום '+t : diff===1?'אתמול '+t : (d.getDate()+'/'+(d.getMonth()+1)+' '+t);
+}
+// ניסיון כניסה של עובד חסום — נרשם בכל ניסיון (שורה אחת לכל דקה)
+function logBlockedAttempt(){
+  try{
+    if(!currentEmp||!currentEmp.email) return;
+    const now=new Date();
+    const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const dept=(departments||[]).find(d=>d.id===currentEmp.department_id);
+    sb.from('app_usage').upsert({day:_usageDay(now),email:String(currentEmp.email).toLowerCase(),name:currentEmp.full_name||'',dept:dept?.name||'',feature:'blocked@'+hm},{onConflict:'day,email,feature',ignoreDuplicates:true}).then(()=>{});
+  }catch(e){}
+}
+// טעינת ניסיונות כניסה של חסומים (30 יום) — לתגית ברשימת העובדים
+let _blkAtt={}, _blkAttAt=0, _blkAttLoading=false;
+async function loadBlockedAttempts(force){
+  if(_blkAttLoading) return; if(!force && Date.now()-_blkAttAt<60000) return;
+  _blkAttLoading=true;
+  try{
+    const from=new Date(); from.setDate(from.getDate()-29);
+    const {data,error}=await sb.from('app_usage').select('email,created_at,feature').like('feature','blocked@%').gte('day',_usageDay(from)).order('created_at',{ascending:false}).limit(2000);
+    if(!error){ const m={}; (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase();(m[e]=m[e]||[]).push(r.created_at);}); _blkAtt=m; _blkAttAt=Date.now(); }
+  }catch(e){}
+  _blkAttLoading=false;
+}
+
 const USAGE_F=[
   {id:'login',n:'כניסה לאפליקציה',i:'🔑',c:'#64748b'},
   {id:'schedule',n:'סידור',i:'📅',c:'#8b5cf6'},
@@ -7123,17 +7160,23 @@ async function openUsageReport(){
   const body=document.getElementById('uz-body');
   try{
     const from=new Date(); from.setDate(from.getDate()-(_UZ.days-1));
-    const {data,error}=await sb.from('app_usage').select('day,email,feature').gte('day',_usageDay(from)).limit(20000);
+    const {data,error}=await sb.from('app_usage').select('day,email,feature,created_at').gte('day',_usageDay(from)).limit(20000);
     if(error) throw error;
     const today=new Date(); today.setHours(0,0,0,0);
     const idx=ds=>{const [y,m,d]=ds.split('-').map(Number);return _UZ.days-1-Math.round((today-new Date(y,m-1,d))/86400000);};
-    const byEmail={};
-    (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
+    const byEmail={}, times={}, blk={};
+    (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase();
+      if(String(r.feature||'').startsWith('blocked@')){ (blk[e]=blk[e]||[]).push(r.created_at); return; }
+      if(r.created_at){ const k=e+'|'+r.feature+'|'+r.day; times[k]=r.created_at; }});
+    (data||[]).filter(r=>!String(r.feature||'').startsWith('blocked@')).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
     _UZ.emp=(employees||[]).filter(e=>e.email&&e.status!=='pending').map(e=>{
       const dept=(departments||[]).find(d=>d.id===e.department_id);
       const u=byEmail[String(e.email).toLowerCase()]||{};
       const days={};USAGE_F.forEach(f=>{days[f.id]=[...new Set(u[f.id]||[])].sort((a,b)=>a-b);});
-      return {id:e.id,name:e.full_name||e.email,dept:dept?.name||'ללא מחלקה',color:dept?.color||'#64748b',days};
+      const em=String(e.email).toLowerCase(), tday={}, todayStr=_usageDay();
+      USAGE_F.forEach(f=>{ const t=times[em+'|'+f.id+'|'+todayStr]; if(t) tday[f.id]=t; });
+      const att=(blk[em]||[]).sort().reverse();
+      return {id:e.id,name:e.full_name||e.email,dept:dept?.name||'ללא מחלקה',color:dept?.color||'#64748b',days,tday,lastSeen:e.last_seen||null,blocked:e.status==='rejected',att};
     });
     _UZ.hasData=(data||[]).length>0;
     usageRender();
@@ -7157,6 +7200,9 @@ function usageRender(){
   let h=`<div class="uz-bar"><div class="uz-seg">${PERS.map(([v,l])=>`<button class="${v===Z.per?'on':''}" onclick="_UZ.per=${v};usageRender()">${l}</button>`).join('')}</div>
     <select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
     ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
+  const BA=Z.emp.filter(e=>e.att&&e.att.length&&(Z.dept==='all'||e.dept===Z.dept));
+  if(BA.length) h+=`<div class="uz-card" style="border-color:#fecaca;background:#fff5f5;margin-bottom:14px"><h3 style="color:#b91c1c">🚫 ניסיונות כניסה של עובדים חסומים <span class="dn">(30 יום)</span></h3>
+    ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm"><span><b>${e.name}</b> <span class="dn">· ${e.dept}${e.blocked?'':' · כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>`;
   h+=`<div class="uz-kpis">${F.map(f=>{
     const users=E.filter(e=>cnt(e,f.id)>0).length;
     const ser=[...Array(14)].map((_,k)=>E.filter(e=>e.days[f.id].includes(D-14+k)).length);const mx=Math.max(1,...ser);
@@ -7169,7 +7215,7 @@ function usageRender(){
     <tr><th onclick="usageSort('name')">עובד</th>${F.map(f=>`<th onclick="usageSort('${f.id}')">${f.i} <span class="hm">${f.n}</span>${s.k===f.id?(s.dir<0?' ▼':' ▲'):''}</th>`).join('')}<th class="hm">נראה לאחרונה</th></tr>
     ${rows.map(e=>{const L=last(e,'login');return `<tr class="r" onclick="usageOpenDrawer('${e.id}')"><td><div class="who"><div class="av" style="background:${e.color}">${(e.name||'?')[0]}</div><div><div style="font-weight:700">${e.name}</div><div class="dn">${e.dept}</div></div></div></td>
       ${F.map(f=>{const n=cnt(e,f.id),r=Math.min(n/Math.max(Z.per,1),1);return `<td>${n?`<span class="cell" style="background:${f.c}${Math.round(25+r*200).toString(16).padStart(2,'0')};color:${r>.5?'#fff':'#1e293b'}">${n}</span>`:'<span class="zero">—</span>'}</td>`;}).join('')}
-      <td class="dn hm">${L===null?'<span class="pill">אין נתונים</span>':dl(L)}</td></tr>`;}).join('')}
+      <td class="dn hm">${L===null?'<span class="pill">אין נתונים</span>':(L>=D-2&&e.lastSeen&&_fmtWhen(e.lastSeen).match(/^(היום|אתמול)/)?_fmtWhen(e.lastSeen):dl(L))}</td></tr>`;}).join('')}
     </table></div></div>`;
   const f=F.find(x=>x.id===Z.sel), nv=E.filter(e=>cnt(e,Z.sel)===0);
   h+=`<div class="uz-card"><h3>לא נכנסו ל${f.i} ${f.n} <span class="dn">(${nv.length})</span></h3>
@@ -7183,7 +7229,8 @@ function usageOpenDrawer(id){
   const dr=document.getElementById('uz-drawer');
   dr.innerHTML=`<button class="uz-x" onclick="usageCloseDrawer()">✕</button>
     <div class="who" style="margin-top:4px"><div class="av" style="background:${e.color};width:40px;height:40px;font-size:15px">${(e.name||'?')[0]}</div><div><div style="font-weight:800;font-size:18px">${e.name}</div><div class="dn">${e.dept}</div></div></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${L===null?'אין כניסה':'לאחרונה: '+dl(L)}</div></div>`;}).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${L===null?'אין כניסה':'לאחרונה: '+(L===D-1&&e.tday&&e.tday[f.id]?_fmtWhen(e.tday[f.id]):dl(L))}</div></div>`;}).join('')}</div>
+    ${e.att&&e.att.length?`<div style="margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:8px 10px"><div style="font-weight:800;color:#b91c1c;font-size:13px">🚫 ניסיונות כניסה בזמן חסימה</div><div class="dn" style="line-height:1.8">${e.att.slice(0,10).map(_fmtWhen).join(' · ')}${e.att.length>10?` · ועוד ${e.att.length-10}`:''}</div></div>`:''}
     <div style="font-weight:700;margin-top:16px;font-size:14px">30 הימים האחרונים</div>
     <div class="uz-tl">${USAGE_F.map(f=>`<b>${f.i} ${f.n}</b>${[...Array(D)].map((_,d)=>`<i title="${dl(d)}" style="${e.days[f.id].includes(d)?'background:'+f.c:''}"></i>`).join('')}`).join('')}</div>
     <div class="dn" style="display:flex;justify-content:space-between;margin-top:4px;padding-right:92px"><span>לפני 30 יום</span><span>היום</span></div>`;
@@ -12155,7 +12202,7 @@ function showApprovalRejectedScreen(emp){
       <div style="font-size:23px;font-weight:800;margin-bottom:8px">לא ניתן להתחבר לשרת</div>
       <div dir="ltr" style="font-family:ui-monospace,monospace;font-size:13px;color:#f87171;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:8px;padding:3px 10px;margin-bottom:14px">Error 503 · Service Unavailable</div>
       <div style="color:#94a3b8;font-size:15px;line-height:1.7;margin-bottom:24px;max-width:400px">בדוק את החיבור לאינטרנט ונסה שוב.<br>אם הבעיה נמשכת, נסה מאוחר יותר.</div>
-      <button onclick="connErrRetry()" style="border:1.5px solid #00d4ff;color:#00d4ff;background:transparent;border-radius:12px;padding:11px 28px;font:700 15px 'Heebo',sans-serif;cursor:pointer">נסה שוב</button>
+      <button onclick="connErrRetry();logBlockedAttempt()" style="border:1.5px solid #00d4ff;color:#00d4ff;background:transparent;border-radius:12px;padding:11px 28px;font:700 15px 'Heebo',sans-serif;cursor:pointer">נסה שוב</button>
     </div>
   `;
   scr.style.display = 'flex';
