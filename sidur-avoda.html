@@ -1528,6 +1528,7 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
     .vcal-bar{font-size:9.5px;padding:0 3px;margin:0 1px}
     .vcal-hlab{display:none}
   }
+  @media (max-width:600px){ #nav-usage .nav-usage-lbl{display:none} #nav-usage{padding-left:10px;padding-right:10px} }
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -2905,7 +2906,7 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
       <div class="hdr-nav">
         <button class="nav-btn active" onclick="showView('schedule',event)">סידור</button>
         <button class="nav-btn" id="nav-stats" style="display:none" onclick="showView('stats',event)">סטטיסטיקות</button>
-        <button class="nav-btn" id="nav-usage" style="display:none" onclick="openUsageReport()">📊 שימוש</button>
+        <button class="nav-btn" id="nav-usage" style="display:none" onclick="openUsageReport()" title="שימוש באפליקציה">📊<span class="nav-usage-lbl"> שימוש</span></button>
         <button class="nav-btn" id="nav-vacation" style="display:none" onclick="showView('vacation',event)">🏖 חופשות</button>
         <button class="nav-btn" id="nav-loz" style="display:none" onclick="showView('loz',event)">📋 לוז</button>
       </div>
@@ -7085,6 +7086,13 @@ function logUsage(feature){
   }catch(e){}
 }
 
+function _relWhen(iso){
+  if(!iso) return '';
+  const ms=Date.now()-new Date(iso).getTime();
+  if(ms<60000) return 'עכשיו';
+  if(ms<3600000) return `לפני ${Math.floor(ms/60000)} דק'`;
+  return _fmtWhen(iso);
+}
 function _fmtWhen(iso){
   if(!iso) return '';
   const d=new Date(iso); if(isNaN(d)) return '';
@@ -7234,12 +7242,42 @@ function usageRender(){
   const depts=[...new Set(Z.emp.map(e=>e.dept))];
   const PERS=[[1,'היום'],[7,'7 ימים'],[30,'30 יום']];
   const tot=Math.max(E.length,1);
-  let h=`<div class="uz-bar"><div class="uz-seg">${PERS.map(([v,l])=>`<button class="${v===Z.per?'on':''}" onclick="_UZ.per=${v};usageRender()">${l}</button>`).join('')}</div>
-    <select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
-    ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
+  let h='';
   const BA=Z.emp.filter(e=>e.att&&e.att.length&&(Z.dept==='all'||e.dept===Z.dept));
   if(BA.length) h+=`<div class="uz-card" style="border-color:#fecaca;background:#fff5f5;margin-bottom:14px"><h3 style="color:#b91c1c">🚫 ניסיונות כניסה של מסורבי כניסה <span class="dn">(חסומים + לא מאושרים · 30 יום)</span></h3>
     ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm"><span><b>${e.name}</b> <span class="dn">· ${e.dept} · ${e.blocked?(e.lastSeen?'🚫 חסום':'⛔ לא מאושר'):'כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>`;
+  // ── סינון מחלקה ──
+  h+=`<div class="uz-bar"><select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
+    ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
+  // ── נכנסו לאחרונה (שמי) ──
+  const rv=Z.rv||'dept';
+  const lastTs=e=>{ if(e.lastSeen) return new Date(e.lastSeen).getTime(); const L=last(e,'login'); return L===null?0:(Date.now()-(D-1-L)*86400000-43200000); };
+  const todayIcons=e=>F.filter(f=>f.id!=='login'&&e.days[f.id].includes(D-1)).map(f=>`<span title="${f.n}">${f.i}</span>`).join(' ');
+  const rowR=(e,showDept)=>{
+    const t=lastTs(e);
+    const when=e.lastSeen?_relWhen(e.lastSeen):(t?dl(last(e,'login')):'—');
+    return `<div class="nm" style="cursor:pointer;align-items:center" onclick="usageOpenDrawer('${e.id}')"><span class="who"><span class="av" style="background:${e.color};width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><b>${e.name}</b>${showDept?` <span class="dn">· ${e.dept}</span>`:''} <span style="font-size:12px">${todayIcons(e)}</span></span><span class="dn" style="white-space:nowrap">${t?`<b style="color:#0f172a">${when}</b>`:'<span class="pill">אין כניסה</span>'}</span></div>`;
+  };
+  const blkRow=e=>`<div class="nm" style="opacity:.75"><span class="who"><span class="av" style="background:#94a3b8;width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><span style="text-decoration:line-through">${e.name}</span></span><span class="dn" style="color:#b91c1c;font-weight:800">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}</span></div>`;
+  const pool=Z.emp.filter(e=>Z.dept==='all'||e.dept===Z.dept);
+  h+=`<div class="uz-card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <h3 style="margin:0">🕒 נכנסו לאחרונה</h3>
+      <div class="uz-seg"><button class="${rv==='dept'?'on':''}" onclick="_UZ.rv='dept';usageRender()">לפי מחלקה</button><button class="${rv==='time'?'on':''}" onclick="_UZ.rv='time';usageRender()">לפי זמן</button></div></div>`;
+  if(rv==='time'){
+    h+=pool.filter(e=>!e.blocked).sort((a,b)=>lastTs(b)-lastTs(a)).map(e=>rowR(e,true)).join('')||'<div class="dn">אין נתונים</div>';
+  } else {
+    [...new Set(pool.map(e=>e.dept))].sort((a,b)=>a.localeCompare(b,'he')).forEach(dn=>{
+      const act=pool.filter(e=>e.dept===dn&&!e.blocked).sort((a,b)=>lastTs(b)-lastTs(a));
+      const blk=pool.filter(e=>e.dept===dn&&e.blocked);
+      h+=`<div style="font-size:12px;font-weight:800;color:#64748b;background:#f8fafc;border-radius:6px;padding:4px 8px;margin:10px 0 2px">${dn} <span class="dn">(${act.length}${blk.length?` · ${blk.length} חסומים`:''})</span></div>`;
+      h+=act.map(e=>rowR(e,false)).join('');
+      if(blk.length) h+=`<div class="dn" style="margin:6px 0 0;font-weight:700;color:#b91c1c">חסום</div>`+blk.map(blkRow).join('');
+    });
+  }
+  h+=`</div>`;
+  // ── סטטיסטיקות מפורטות ──
+  h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h3 style="margin:0;font-size:16px">📈 סטטיסטיקות מפורטות</h3>
+    <div class="uz-seg">${PERS.map(([v,l])=>`<button class="${v===Z.per?'on':''}" onclick="_UZ.per=${v};usageRender()">${l}</button>`).join('')}</div></div>`;
   h+=`<div class="uz-kpis">${F.map(f=>{
     const users=E.filter(e=>cnt(e,f.id)>0).length;
     const ser=[...Array(14)].map((_,k)=>E.filter(e=>e.days[f.id].includes(D-14+k)).length);const mx=Math.max(1,...ser);
