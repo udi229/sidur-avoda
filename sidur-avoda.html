@@ -2905,6 +2905,7 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
       <div class="hdr-nav">
         <button class="nav-btn active" onclick="showView('schedule',event)">סידור</button>
         <button class="nav-btn" id="nav-stats" style="display:none" onclick="showView('stats',event)">סטטיסטיקות</button>
+        <button class="nav-btn" id="nav-usage" style="display:none" onclick="openUsageReport()">📊 שימוש</button>
         <button class="nav-btn" id="nav-vacation" style="display:none" onclick="showView('vacation',event)">🏖 חופשות</button>
         <button class="nav-btn" id="nav-loz" style="display:none" onclick="showView('loz',event)">📋 לוז</button>
       </div>
@@ -4019,6 +4020,7 @@ function enterMgr(label='מנהל',type='primary'){
   document.getElementById('hdr-nm').textContent=label;
   document.getElementById('hdr-rl').textContent='מנהל מערכת';
   document.getElementById('nav-stats').style.display='inline-block';
+  const _nu=document.getElementById('nav-usage'); if(_nu) _nu.style.display=(type==='primary')?'inline-block':'none';
   const _gs=document.getElementById('settings-gear-btn');if(_gs)_gs.style.display='none';
     const _gsl=document.getElementById('settings-gear-logo');if(_gsl)_gsl.style.display='inline-block';
     const _li=document.getElementById('hdr-logo-icon');if(_li)_li.style.display='none';
@@ -4172,7 +4174,7 @@ async function initApp(user){
   if(currentEmp && currentEmp.status === 'rejected'){
     // נכנס בעבר ונחסם → "שגיאת חיבור" מוסווית. נדחה בהרשמה (מעולם לא נכנס) → "משתמש לא מאושר"
     if(currentEmp.last_seen){ showApprovalRejectedScreen(currentEmp); logBlockedAttempt(); }
-    else showNotApprovedScreen(currentEmp);
+    else { showNotApprovedScreen(currentEmp); logBlockedAttempt(); }
     return;
   }
   startBlockWatch();
@@ -4184,7 +4186,7 @@ async function initApp(user){
       try{
         logUsage('login');
         // "נראה לאחרונה" מתעדכן גם בחזרה לאפליקציה (לכל היותר פעם ב-10 דקות)
-        if(!isMgr && currentEmp && currentEmp.id && (!window._lastSeenPing || Date.now()-window._lastSeenPing>600000)){
+        if(!isMgr && !window._isBlockedNow && currentEmp && currentEmp.id && (!window._lastSeenPing || Date.now()-window._lastSeenPing>600000)){
           window._lastSeenPing=Date.now();
           const nowIso=new Date().toISOString();
           sb.from('employees').update({last_seen:nowIso}).eq('id',currentEmp.id).then(({error})=>{
@@ -4213,6 +4215,7 @@ async function initApp(user){
   const deptTitle=dept4role?.title||(role==='manager'?'מנהל':'עובד');
   document.getElementById('hdr-rl').textContent=deptTitle;
   document.getElementById('nav-stats').style.display=(role==='manager')?'inline-block':'none';
+  { const _nu=document.getElementById('nav-usage'); if(_nu) _nu.style.display='none'; }
   const _gsl2=document.getElementById('settings-gear-logo');if(_gsl2)_gsl2.style.display='none';
     const _li2=document.getElementById('hdr-logo-icon');if(_li2)_li2.style.display='flex';
   if(role==='team_lead'&&currentEmp.department_id) activeDeptId=currentEmp.department_id;
@@ -7072,7 +7075,7 @@ function _loginWeekKey(){
 function _usageDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function logUsage(feature){
   try{
-    if(!feature||isMgr||!currentEmp||!currentEmp.email) return;
+    if(!feature||isMgr||window._isBlockedNow||!currentEmp||!currentEmp.email) return;
     const email=String(currentEmp.email).toLowerCase(), day=_usageDay();
     const key='usage:'+day+':'+email+':'+feature;
     try{ if(localStorage.getItem(key)) return; }catch(_){}
@@ -7235,8 +7238,8 @@ function usageRender(){
     <select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
     ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
   const BA=Z.emp.filter(e=>e.att&&e.att.length&&(Z.dept==='all'||e.dept===Z.dept));
-  if(BA.length) h+=`<div class="uz-card" style="border-color:#fecaca;background:#fff5f5;margin-bottom:14px"><h3 style="color:#b91c1c">🚫 ניסיונות כניסה של עובדים חסומים <span class="dn">(30 יום)</span></h3>
-    ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm"><span><b>${e.name}</b> <span class="dn">· ${e.dept}${e.blocked?'':' · כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>`;
+  if(BA.length) h+=`<div class="uz-card" style="border-color:#fecaca;background:#fff5f5;margin-bottom:14px"><h3 style="color:#b91c1c">🚫 ניסיונות כניסה של מסורבי כניסה <span class="dn">(חסומים + לא מאושרים · 30 יום)</span></h3>
+    ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm"><span><b>${e.name}</b> <span class="dn">· ${e.dept} · ${e.blocked?(e.lastSeen?'🚫 חסום':'⛔ לא מאושר'):'כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>`;
   h+=`<div class="uz-kpis">${F.map(f=>{
     const users=E.filter(e=>cnt(e,f.id)>0).length;
     const ser=[...Array(14)].map((_,k)=>E.filter(e=>e.days[f.id].includes(D-14+k)).length);const mx=Math.max(1,...ser);
@@ -7264,7 +7267,7 @@ function usageOpenDrawer(id){
   dr.innerHTML=`<button class="uz-x" onclick="usageCloseDrawer()">✕</button>
     <div class="who" style="margin-top:4px"><div class="av" style="background:${e.color};width:40px;height:40px;font-size:15px">${(e.name||'?')[0]}</div><div><div style="font-weight:800;font-size:18px">${e.name}</div><div class="dn">${e.dept}</div></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${L===null?'אין כניסה':'לאחרונה: '+(L===D-1&&e.tday&&e.tday[f.id]?_fmtWhen(e.tday[f.id]):dl(L))}</div></div>`;}).join('')}</div>
-    ${e.att&&e.att.length?`<div style="margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:8px 10px"><div style="font-weight:800;color:#b91c1c;font-size:13px">🚫 ניסיונות כניסה בזמן חסימה</div><div class="dn" style="line-height:1.8">${e.att.slice(0,10).map(_fmtWhen).join(' · ')}${e.att.length>10?` · ועוד ${e.att.length-10}`:''}</div></div>`:''}
+    ${e.att&&e.att.length?`<div style="margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:8px 10px"><div style="font-weight:800;color:#b91c1c;font-size:13px">🚫 ניסיונות כניסה שנדחו</div><div class="dn" style="line-height:1.8">${e.att.slice(0,10).map(_fmtWhen).join(' · ')}${e.att.length>10?` · ועוד ${e.att.length-10}`:''}</div></div>`:''}
     <div style="font-weight:700;margin-top:16px;font-size:14px">30 הימים האחרונים</div>
     <div class="uz-tl">${USAGE_F.map(f=>`<b>${f.i} ${f.n}</b>${[...Array(D)].map((_,d)=>`<i title="${dl(d)}" style="${e.days[f.id].includes(d)?'background:'+f.c:''}"></i>`).join('')}`).join('')}</div>
     <div class="dn" style="display:flex;justify-content:space-between;margin-top:4px;padding-right:92px"><span>לפני 30 יום</span><span>היום</span></div>`;
@@ -12207,6 +12210,7 @@ function showApprovalWaitingScreen(emp){
 }
 
 function showApprovalRejectedScreen(emp){
+  window._isBlockedNow=true;
   // עובד חסום רואה "שגיאת חיבור לשרת" — בלי שום אזכור לחסימה
   document.getElementById('auth-screen').style.display = 'none';
   const app = document.getElementById('app');
@@ -12243,6 +12247,7 @@ function showApprovalRejectedScreen(emp){
   connErrRetry();
 }
 function showNotApprovedScreen(emp){
+  window._isBlockedNow=true;
   document.getElementById('auth-screen').style.display = 'none';
   const app = document.getElementById('app'); if(app) app.style.display = 'none';
   const hub = document.getElementById('hub-screen'); if(hub) hub.classList.remove('active');
