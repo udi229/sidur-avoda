@@ -2789,8 +2789,8 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <span class="hub-p-label" style="color:#E8550A">לוז</span>
       </button>
       <!-- דף קשר מוסתר זמנית: הכפתור והצבע נשארים, בלי כיתוב ובלי לחיצה.
-           להחזרה: onclick="hubGoZoom(event,'contact','#ff4466')" + כיתוב "דף קשר" ב-hub-p-label + הסרת pointer-events:none -->
-      <button class="hub-planet hub-p3" id="hub-contact-btn" tabindex="-1" aria-hidden="true" style="display:none;pointer-events:none;cursor:default">
+           להחזרה: (לחיצה כרגע רק נרשמת כ'ניסיון לאנשי קשר' בדוח השימוש) onclick="hubGoZoom(event,'contact','#ff4466')" + כיתוב "דף קשר" ב-hub-p-label + הסרת pointer-events:none -->
+      <button class="hub-planet hub-p3" id="hub-contact-btn" tabindex="-1" aria-hidden="true" onclick="logUsage('contacts_try')" style="display:none;cursor:default;filter:none">
         <span class="hub-p-icon">📞</span>
         <span class="hub-p-label" style="color:#ff6688"></span>
       </button>
@@ -7094,7 +7094,8 @@ const USAGE_F=[
   {id:'schedule',n:'סידור',i:'📅',c:'#8b5cf6'},
   {id:'vacation',n:'לוח חופשות',i:'🏖',c:'#10b981'},
   {id:'loz',n:'לוז',i:'📋',c:'#f97316'},
-  {id:'contacts',n:'אנשי קשר',i:'📞',c:'#06b6d4'},
+  {id:'contacts',n:'כניסה לאנשי קשר',i:'📞',c:'#06b6d4'},
+  {id:'contacts_try',n:'ניסיון לאנשי קשר (נעול)',i:'🔒',c:'#ef4444'},
 ];
 const _UZ={per:7,dept:'all',sel:'vacation',sort:{k:'login',dir:-1},emp:[],days:30};
 async function openUsageReport(){
