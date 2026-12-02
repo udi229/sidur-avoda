@@ -4177,6 +4177,27 @@ async function initApp(user){
   }
   startBlockWatch();
   try{ logUsage('login'); }catch(_){}
+  if(!window._usageVisHook){
+    window._usageVisHook=true;
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState!=='visible') return;
+      try{
+        logUsage('login');
+        // "נראה לאחרונה" מתעדכן גם בחזרה לאפליקציה (לכל היותר פעם ב-10 דקות)
+        if(!isMgr && currentEmp && currentEmp.id && (!window._lastSeenPing || Date.now()-window._lastSeenPing>600000)){
+          window._lastSeenPing=Date.now();
+          const nowIso=new Date().toISOString();
+          sb.from('employees').update({last_seen:nowIso}).eq('id',currentEmp.id).then(({error})=>{
+            if(!error){ currentEmp.last_seen=nowIso; const le=employees.find(e=>e.id===currentEmp.id); if(le) le.last_seen=nowIso; }
+          });
+        }
+        const appEl=document.getElementById('app');
+        if(appEl && appEl.style.display!=='none' && typeof activeView!=='undefined'){
+          logUsage({schedule:'schedule',vacation:'vacation',loz:'loz'}[activeView]);
+        }
+      }catch(_){}
+    });
+  }
   // Auto-register in vacation app Firebase
   document.getElementById('auth-screen').style.display='none';
   showHub();
@@ -4247,10 +4268,7 @@ async function initApp(user){
   try{
     if(currentEmp && currentEmp.id && currentEmp.id !== 'manager-local'){
       const now=new Date().toISOString();
-      const today=new Date(); today.setHours(0,0,0,0);
-      const day=today.getDay();
-      const weekSun=new Date(today); weekSun.setDate(today.getDate()-day);
-      const ws=weekSun.toISOString().split('T')[0];
+      const ws=_loginWeekKey();
       console.log('[LoginTrack] starting for',currentEmp.full_name,'id=',currentEmp.id);
       // Fetch current login data (no .catch on .single() - it's not a Promise)
       let empRow=null;
@@ -6252,7 +6270,8 @@ function renderOnlineListTable(el, efratOnline, fmtLastSeen){
     const isOnline=onlineUsers.has(emp.email.toLowerCase())||onlineUsers.has(emp.email);
     const dept=departments.find(d=>d.id===emp.department_id);
     const lastSeen=fmtLastSeen(emp.last_seen);
-    const loginCount=emp.week_login_count||0;
+    // מונה הכניסות תקף רק לשבוע הנוכחי — אחרת 0 (לפני כן הוצג מספר משבוע קודם)
+    const loginCount=(emp.week_login_week===_loginWeekKey())?(emp.week_login_count||0):0;
     const noData=!emp.last_seen;
     tHtml+=`<tr style="border-bottom:1px solid #f8fafc">
       <td style="padding:8px 4px;font-weight:700;color:#0f172a">${emp.full_name.split(' ')[0]}</td>
@@ -7044,6 +7063,12 @@ async function createEmployeeAccount(){
 
 
 // ═══ מעקב שימוש באפליקציה — כל מסך נרשם פעם אחת ביום לכל עובד (טבלה app_usage) ═══
+// מפתח שבוע לספירת כניסות — אותו חישוב בשמירה ובתצוגה
+function _loginWeekKey(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const weekSun=new Date(today); weekSun.setDate(today.getDate()-today.getDay());
+  return weekSun.toISOString().split('T')[0];
+}
 function _usageDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function logUsage(feature){
   try{
@@ -7161,8 +7186,14 @@ async function openUsageReport(){
   const body=document.getElementById('uz-body');
   try{
     const from=new Date(); from.setDate(from.getDate()-(_UZ.days-1));
-    const {data,error}=await sb.from('app_usage').select('day,email,feature,created_at').gte('day',_usageDay(from)).limit(20000);
-    if(error) throw error;
+    // Supabase מחזיר עד 1000 שורות לבקשה — טוענים בעמודים
+    let data=[];
+    for(let off=0; off<50000; off+=1000){
+      const {data:chunk,error}=await sb.from('app_usage').select('day,email,feature,created_at').gte('day',_usageDay(from)).order('id',{ascending:true}).range(off,off+999);
+      if(error) throw error;
+      data=data.concat(chunk||[]);
+      if(!chunk||chunk.length<1000) break;
+    }
     const today=new Date(); today.setHours(0,0,0,0);
     const idx=ds=>{const [y,m,d]=ds.split('-').map(Number);return _UZ.days-1-Math.round((today-new Date(y,m-1,d))/86400000);};
     const byEmail={}, times={}, blk={};
@@ -7174,6 +7205,8 @@ async function openUsageReport(){
       const dept=(departments||[]).find(d=>d.id===e.department_id);
       const u=byEmail[String(e.email).toLowerCase()]||{};
       const days={};USAGE_F.forEach(f=>{days[f.id]=[...new Set(u[f.id]||[])].sort((a,b)=>a-b);});
+      // כניסה לאפליקציה = כל יום שהייתה בו פעילות כלשהי (גם אם האפליקציה נשארה פתוחה מאתמול)
+      days.login=[...new Set([].concat(...USAGE_F.map(f=>days[f.id])))].sort((a,b)=>a-b);
       const em=String(e.email).toLowerCase(), tday={}, todayStr=_usageDay();
       USAGE_F.forEach(f=>{ const t=times[em+'|'+f.id+'|'+todayStr]; if(t) tday[f.id]=t; });
       const att=(blk[em]||[]).sort().reverse();
@@ -7194,7 +7227,7 @@ function usageRender(){
   const dl=d=>{const a=D-1-d;return a===0?'היום':a===1?'אתמול':`לפני ${a} ימים`;};
   const cnt=(e,f)=>e.days[f].filter(inPer).length;
   const last=(e,f)=>{const a=e.days[f];return a.length?a[a.length-1]:null;};
-  const E=Z.emp.filter(e=>Z.dept==='all'||e.dept===Z.dept);
+  const E=Z.emp.filter(e=>!e.blocked&&(Z.dept==='all'||e.dept===Z.dept));
   const depts=[...new Set(Z.emp.map(e=>e.dept))];
   const PERS=[[1,'היום'],[7,'7 ימים'],[30,'30 יום']];
   const tot=Math.max(E.length,1);
