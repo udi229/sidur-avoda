@@ -5968,7 +5968,7 @@ function renderSchedule(){
           else if(showFreelancers&&isFreelance){tagBg='#fef9c3';tagColor='#854d0e';tagBorder='#fcd34d';}
           else{tagBg='transparent';tagColor='#0f172a';tagBorder='transparent';}
           const firstName=name.split(' ')[0];
-          const isHighlightedFree=_highlightedFree&&name.split(' ')[0]===_highlightedFree;
+          const isHighlightedFree=_highlightedFree&&(name===_highlightedFree||name.split(' ')[0]===_highlightedFree||_highlightedFree.split(' ')[0]===name);
         const isEmpHighlighted2=_highlightedEmp&&(name===_highlightedEmp||name.split(' ')[0]===_highlightedEmp);
         const neonStyle2=(isCurrentUser&&showMyShifts)
             ?'background:white!important;color:#00cc44!important;border:2px solid #00ff88!important;box-shadow:0 0 10px #00ff88,0 0 20px #00ff8866;font-weight:900;animation:neonPulseGreen 1.2s ease-in-out infinite;'
@@ -7245,7 +7245,7 @@ function usageRender(){
   let h='';
   const BA=Z.emp.filter(e=>e.att&&e.att.length&&(Z.dept==='all'||e.dept===Z.dept));
   if(BA.length) h+=`<div class="uz-card" style="border-color:#fecaca;background:#fff5f5;margin-bottom:14px"><h3 style="color:#b91c1c">🚫 ניסיונות כניסה של מסורבי כניסה <span class="dn">(חסומים + לא מאושרים · 30 יום)</span></h3>
-    ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm"><span><b>${e.name}</b> <span class="dn">· ${e.dept} · ${e.blocked?(e.lastSeen?'🚫 חסום':'⛔ לא מאושר'):'כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>`;
+    ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm" style="cursor:pointer" onclick="usageOpenDrawer('${e.id}')"><span><b>${e.name}</b> <span class="dn">· ${e.dept} · ${e.blocked?(e.lastSeen?'🚫 חסום':'⛔ לא מאושר'):'כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>`;
   // ── סינון מחלקה ──
   h+=`<div class="uz-bar"><select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
     ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
@@ -7258,13 +7258,17 @@ function usageRender(){
     const when=e.lastSeen?_relWhen(e.lastSeen):(t?dl(last(e,'login')):'—');
     return `<div class="nm" style="cursor:pointer;align-items:center" onclick="usageOpenDrawer('${e.id}')"><span class="who"><span class="av" style="background:${e.color};width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><b>${e.name}</b>${showDept?` <span class="dn">· ${e.dept}</span>`:''} <span style="font-size:12px">${todayIcons(e)}</span></span><span class="dn" style="white-space:nowrap">${t?`<b style="color:#0f172a">${when}</b>`:'<span class="pill">אין כניסה</span>'}</span></div>`;
   };
-  const blkRow=e=>`<div class="nm" style="opacity:.75"><span class="who"><span class="av" style="background:#94a3b8;width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><span style="text-decoration:line-through">${e.name}</span></span><span class="dn" style="color:#b91c1c;font-weight:800">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}</span></div>`;
+  const blkRow=e=>`<div class="nm" style="opacity:.85;cursor:pointer" onclick="usageOpenDrawer('${e.id}')"><span class="who"><span class="av" style="background:#94a3b8;width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><span style="text-decoration:line-through">${e.name}</span></span><span class="dn" style="color:#b91c1c;font-weight:800;white-space:nowrap">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}${e.att&&e.att.length?` · ניסה ${_relWhen(e.att[0])}${e.att.length>1?` (${e.att.length})`:''}`:''}</span></div>`;
   const pool=Z.emp.filter(e=>Z.dept==='all'||e.dept===Z.dept);
   h+=`<div class="uz-card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <h3 style="margin:0">🕒 נכנסו לאחרונה</h3>
       <div class="uz-seg"><button class="${rv==='dept'?'on':''}" onclick="_UZ.rv='dept';usageRender()">לפי מחלקה</button><button class="${rv==='time'?'on':''}" onclick="_UZ.rv='time';usageRender()">לפי זמן</button></div></div>`;
   if(rv==='time'){
-    h+=pool.filter(e=>!e.blocked).sort((a,b)=>lastTs(b)-lastTs(a)).map(e=>rowR(e,true)).join('')||'<div class="dn">אין נתונים</div>';
+    const evTs=e=>e.blocked?(e.att&&e.att.length?new Date(e.att[0]).getTime():0):lastTs(e);
+    const tl=pool.filter(e=>!e.blocked||(e.att&&e.att.length)).sort((a,b)=>evTs(b)-evTs(a));
+    h+=tl.map(e=>e.blocked
+      ? `<div class="nm" style="cursor:pointer;align-items:center;background:#fff5f5" onclick="usageOpenDrawer('${e.id}')"><span class="who"><span class="av" style="background:#94a3b8;width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><b>${e.name}</b> <span class="dn">· ${e.dept}</span> <span style="font-size:11px;font-weight:800;color:#b91c1c">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'} · ניסה להיכנס</span></span><span class="dn" style="white-space:nowrap"><b style="color:#b91c1c">${_relWhen(e.att[0])}</b></span></div>`
+      : rowR(e,true)).join('')||'<div class="dn">אין נתונים</div>';
   } else {
     [...new Set(pool.map(e=>e.dept))].sort((a,b)=>a.localeCompare(b,'he')).forEach(dn=>{
       const act=pool.filter(e=>e.dept===dn&&!e.blocked).sort((a,b)=>lastTs(b)-lastTs(a));
@@ -7303,9 +7307,10 @@ function usageOpenDrawer(id){
   const D=_UZ.days, dl=d=>{const a=D-1-d;return a===0?'היום':a===1?'אתמול':`לפני ${a} ימים`;};
   const dr=document.getElementById('uz-drawer');
   dr.innerHTML=`<button class="uz-x" onclick="usageCloseDrawer()">✕</button>
-    <div class="who" style="margin-top:4px"><div class="av" style="background:${e.color};width:40px;height:40px;font-size:15px">${(e.name||'?')[0]}</div><div><div style="font-weight:800;font-size:18px">${e.name}</div><div class="dn">${e.dept}</div></div></div>
+    <div class="who" style="margin-top:4px"><div class="av" style="background:${e.color};width:40px;height:40px;font-size:15px">${(e.name||'?')[0]}</div><div><div style="font-weight:800;font-size:18px">${e.name}</div><div class="dn">${e.dept}${e.blocked?` · <b style="color:#b91c1c">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}</b>`:''}</div></div></div>
+    ${e.att&&e.att.length?`<div style="margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:10px 12px"><div style="font-weight:800;color:#b91c1c;font-size:14px">🚫 ${e.att.length===1?'ניסיון כניסה אחד':e.att.length+' ניסיונות כניסה'} שנדחו <span class="dn">(30 יום)</span></div><div style="font-size:12px;color:#7f1d1d;line-height:1.9;margin-top:4px">${e.att.slice(0,20).map(_fmtWhen).join(' · ')}${e.att.length>20?` · ועוד ${e.att.length-20}`:''}</div></div>`:''}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${L===null?'אין כניסה':'לאחרונה: '+(L===D-1&&e.tday&&e.tday[f.id]?_fmtWhen(e.tday[f.id]):dl(L))}</div></div>`;}).join('')}</div>
-    ${e.att&&e.att.length?`<div style="margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:8px 10px"><div style="font-weight:800;color:#b91c1c;font-size:13px">🚫 ניסיונות כניסה שנדחו</div><div class="dn" style="line-height:1.8">${e.att.slice(0,10).map(_fmtWhen).join(' · ')}${e.att.length>10?` · ועוד ${e.att.length-10}`:''}</div></div>`:''}
+
     <div style="font-weight:700;margin-top:16px;font-size:14px">30 הימים האחרונים</div>
     <div class="uz-tl">${USAGE_F.map(f=>`<b>${f.i} ${f.n}</b>${[...Array(D)].map((_,d)=>`<i title="${dl(d)}" style="${e.days[f.id].includes(d)?'background:'+f.c:''}"></i>`).join('')}`).join('')}</div>
     <div class="dn" style="display:flex;justify-content:space-between;margin-top:4px;padding-right:92px"><span>לפני 30 יום</span><span>היום</span></div>`;
