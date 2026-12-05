@@ -3092,7 +3092,7 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
       <div class="set-sec collapsed">
         <h3 onclick="toggleSetSec(this)">עובדים רשומים</h3>
         <div class="set-sec-body">
-        <div class="notice n-info" style="margin-bottom:14px">💡 כאן ניתן לשנות תפקיד, מחלקה ואחוז משרה, ולחסום / לשחרר כניסה (עובד חסום נשאר בסידור וברשימות).</div>
+        <div class="notice n-info" style="margin-bottom:14px">💡 כאן ניתן לשנות תפקיד, מחלקה ואחוז משרה.</div>
         <div class="item-list" id="emp-list"></div>
       </div>
       </div>
@@ -6708,9 +6708,7 @@ async function lozRenderEditorsListSettings(){
 
 function renderSettings(){
   const isSecondary = window._mgrType === 'secondary';
-  if(!isSecondary && (employees||[]).some(e=>e.status==='rejected') && Date.now()-_blkAttAt>60000 && !_blkAttLoading){
-    loadBlockedAttempts().then(()=>{ try{ renderSettings(); }catch(_){} });
-  }
+
   try{
     const cuDept=document.getElementById('cu-dept');
     if(cuDept){ const keep=cuDept.value; cuDept.innerHTML='<option value="">בחר מחלקה...</option>'+departments.map(d=>`<option value="${d.id}">${d.name}</option>`).join(''); if(keep) cuDept.value=keep; }
@@ -6794,7 +6792,7 @@ function renderSettings(){
       const dEmps=employees.filter(e=>e.department_id===d.id);
       if(!dEmps.length) return;
       eHtml+=`<div style="font-size:11px;font-weight:700;color:${d.color};margin:10px 0 4px;padding:4px 8px;background:${d.color}18;border-radius:6px;border-right:3px solid ${d.color}">${d.name} (${dEmps.length})</div>`;
-      eHtml+=dEmps.map(emp=>`<div class="item-row"${emp.status==='rejected'?' style="background:#fff5f5"':''}>
+      eHtml+=dEmps.map(emp=>`<div class="item-row">
         <div class="item-info">
           <div class="emp-av" style="background:${d.color};width:28px;height:28px;font-size:11px">${emp.full_name[0]}</div>
           <div>
@@ -6825,7 +6823,7 @@ function renderSettings(){
     const noDept=employees.filter(e=>!e.department_id);
     if(noDept.length){
       eHtml+=`<div style="font-size:11px;font-weight:700;color:#94a3b8;margin:10px 0 4px;padding:4px 8px;background:#f1f5f9;border-radius:6px">ללא מחלקה (${noDept.length})</div>`;
-      eHtml+=noDept.map(emp=>`<div class="item-row"${emp.status==='rejected'?' style="background:#fff5f5"':''}>
+      eHtml+=noDept.map(emp=>`<div class="item-row">
         <div class="item-info">
           <div class="emp-av" style="background:#64748b;width:28px;height:28px;font-size:11px">${emp.full_name[0]}</div>
           <div>
@@ -6993,19 +6991,9 @@ async function delEmp(id){
 }
 
 // ── חסימת עובד מכניסה — משנה רק את הסטטוס. העובד נשאר בכל הרשימות, בסידור ובהיסטוריה ──
-function empBlockedTag(emp){
-  if(emp.status!=='rejected') return '';
-  const t = emp.last_seen ? '🚫 עובד חסום לכניסה' : '⛔ משתמש לא מאושר';
-  const att=_blkAtt[String(emp.email||'').toLowerCase()]||[];
-  const attTxt = att.length ? `<div style="font-size:11px;color:#b91c1c;margin-bottom:2px">⚠️ ניסה להתחבר ${_fmtWhen(att[0])}${att.length>1?` · ${att.length} ניסיונות ב-30 יום`:''}</div>` : '';
-  return '<div style="display:inline-block;font-size:11px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:1px 8px;margin-bottom:2px">'+t+'</div>'+attTxt;
-}
-function empBlockBtn(emp){
-  if(!(isMgr && window._mgrType==='primary')) return '';
-  return emp.status==='rejected'
-    ? `<button class="btn-add" style="background:#dcfce7;color:#166534;border:1px solid #bbf7d0;padding:4px 10px;font-size:12px" onclick="setEmpBlocked('${emp.id}',false)">✅ שחרר</button>`
-    : `<button class="btn-add" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;padding:4px 10px;font-size:12px" onclick="setEmpBlocked('${emp.id}',true)">🚫 חסום</button>`;
-}
+// תגי חסימה וכפתורי חסימה הוסרו מרשימת העובדים בהגדרות — החסימה מנוהלת רק מתוך כפתור "📊 שימוש"
+function empBlockedTag(emp){ return ''; }
+function empBlockBtn(emp){ return ''; }
 async function setEmpBlocked(id,block){
   if(!(isMgr && window._mgrType==='primary')){ showToast('רק המנהל הראשי יכול לחסום','error'); return; }
   const emp=employees.find(e=>e.id===id); const name=emp?.full_name||'';
@@ -7013,8 +7001,9 @@ async function setEmpBlocked(id,block){
   try{
     const {error}=await sb.from('employees').update({status: block?'rejected':'approved'}).eq('id',id);
     if(error) throw error;
-    await loadAll(); renderSettings();
+    await loadAll(); try{ renderSettings(); }catch(_){}
     showToast(block?`🚫 ${name} חסום/ה לכניסה`:`✅ ${name} שוחרר/ה — יכול/ה להיכנס שוב`,'success');
+    const ov=document.getElementById('usage-ov'); if(ov && ov.style.display!=='none') openUsageReport();
   }catch(e){ console.error('setEmpBlocked',e); showToast('שגיאה: '+(e.message||e),'error'); }
 }
 
@@ -7246,6 +7235,13 @@ function usageRender(){
   const BA=Z.emp.filter(e=>e.att&&e.att.length&&(Z.dept==='all'||e.dept===Z.dept));
   if(BA.length) h+=`<div class="uz-card" style="border-color:#fecaca;background:#fff5f5;margin-bottom:14px"><h3 style="color:#b91c1c">🚫 ניסיונות כניסה של מסורבי כניסה <span class="dn">(חסומים + לא מאושרים · 30 יום)</span></h3>
     ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm" style="cursor:pointer" onclick="usageOpenDrawer('${e.id}')"><span><b>${e.name}</b> <span class="dn">· ${e.dept} · ${e.blocked?(e.lastSeen?'🚫 חסום':'⛔ לא מאושר'):'כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>`;
+  // ── 🔒 חסימה לפי שם (סגור כברירת מחדל) ──
+  const nBlk=Z.emp.filter(e=>e.blocked).length;
+  h+=`<div class="uz-card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="_UZ.blkOpen=!_UZ.blkOpen;usageRender()">
+      <h3 style="margin:0">🔒 חסימת עובדים <span class="dn">(${nBlk} חסומים)</span></h3><span class="dn" style="font-size:16px">${Z.blkOpen?'▲':'▼'}</span></div>
+    ${Z.blkOpen?`<input id="uz-blk-q" placeholder="🔍 חפש שם..." value="${(Z.blkQ||'').replace(/"/g,'&quot;')}" oninput="_UZ.blkQ=this.value;usageBlkList()" style="width:100%;margin:10px 0 4px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font:500 14px 'Heebo',sans-serif">
+      <div id="uz-blk-list"></div>`:''}</div>`;
   // ── סינון מחלקה ──
   h+=`<div class="uz-bar"><select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
     ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
@@ -7300,6 +7296,20 @@ function usageRender(){
   h+=`<div class="uz-card"><h3>לא נכנסו ל${f.i} ${f.n} <span class="dn">(${nv.length})</span></h3>
     ${nv.length?nv.map(e=>{const L=last(e,Z.sel);return `<div class="nm"><span>${e.name} <span class="dn">· ${e.dept}</span></span><span class="dn">${L===null?'אין כניסה ב-30 יום':'לאחרונה '+dl(L)}</span></div>`;}).join(''):'<div class="dn">כולם נכנסו 🎉</div>'}</div></div>`;
   document.getElementById('uz-body').innerHTML=h;
+  if(Z.blkOpen) usageBlkList();
+}
+function usageBlkList(){
+  const el=document.getElementById('uz-blk-list'); if(!el) return;
+  const q=(_UZ.blkQ||'').trim();
+  const list=_UZ.emp.filter(e=>(_UZ.dept==='all'||e.dept===_UZ.dept)&&(!q||e.name.includes(q)||e.dept.includes(q)))
+    .sort((a,b)=>(b.blocked-a.blocked)||a.name.localeCompare(b.name,'he'));
+  el.innerHTML=list.map(e=>`<div class="nm" style="align-items:center${e.blocked?';background:#fff5f5':''}">
+      <span class="who"><span class="av" style="background:${e.blocked?'#94a3b8':e.color};width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><b>${e.name}</b> <span class="dn">· ${e.dept}</span>
+        ${e.blocked?`<span style="font-size:11px;font-weight:800;color:#b91c1c">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}</span>`:''}</span>
+      ${e.blocked
+        ?`<button onclick="setEmpBlocked('${e.id}',false)" style="border:1px solid #bbf7d0;background:#dcfce7;color:#166534;border-radius:8px;padding:5px 12px;font:700 12px 'Heebo',sans-serif;cursor:pointer;white-space:nowrap">✅ שחרר</button>`
+        :`<button onclick="setEmpBlocked('${e.id}',true)" style="border:1px solid #fecaca;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:5px 12px;font:700 12px 'Heebo',sans-serif;cursor:pointer;white-space:nowrap">🚫 חסום</button>`}
+    </div>`).join('')||'<div class="dn" style="padding:8px 0">לא נמצאו עובדים</div>';
 }
 function usageSort(k){ _UZ.sort={k,dir:_UZ.sort.k===k?-_UZ.sort.dir:-1}; usageRender(); }
 function usageOpenDrawer(id){
