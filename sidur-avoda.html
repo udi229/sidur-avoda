@@ -4187,6 +4187,7 @@ async function initApp(user){
   if(currentEmp && currentEmp.role==='manager'){
     const _mt = currentEmp.mgr_type || ((currentEmp.email||'').toLowerCase()==='efratn@kan.org.il' ? 'secondary' : 'primary');
     enterMgr(currentEmp.full_name||'מנהל', _mt, currentEmp);
+    try{ logUsage('login'); }catch(_){}
     return;
   }
   startBlockWatch();
@@ -7076,7 +7077,9 @@ function _loginWeekKey(){
 function _usageDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function logUsage(feature){
   try{
-    if(!feature||isMgr||window._isBlockedNow||!currentEmp||!currentEmp.email) return;
+    if(!feature||window._isBlockedNow||!currentEmp||!currentEmp.email) return;
+    // מנהל ראשי (אודי): רק כניסות נרשמות. מנהלת משנית (אפרת) ועובדים: הכל.
+    if(isMgr && window._mgrType==='primary' && feature!=='login') return;
     const email=String(currentEmp.email).toLowerCase(), day=_usageDay();
     const key='usage:'+day+':'+email+':'+feature;
     try{ if(localStorage.getItem(key)) return; }catch(_){}
@@ -7212,7 +7215,8 @@ async function openUsageReport(){
       if(String(r.feature||'').startsWith('blocked@')){ (blk[e]=blk[e]||[]).push(r.created_at); return; }
       if(r.created_at){ const k=e+'|'+r.feature+'|'+r.day; times[k]=r.created_at; }});
     (data||[]).filter(r=>!String(r.feature||'').startsWith('blocked@')).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
-    _UZ.emp=(employees||[]).filter(e=>e.email&&e.status!=='pending').map(e=>{
+    const _isPrimMgr=e=>e.role==='manager'&&((e.mgr_type==='primary')||((e.email||'').toLowerCase()==='udib@kan.org.il'));
+    _UZ.emp=(employees||[]).filter(e=>e.email&&e.status!=='pending'&&!_isPrimMgr(e)).map(e=>{
       const dept=(departments||[]).find(d=>d.id===e.department_id);
       const u=byEmail[String(e.email).toLowerCase()]||{};
       const days={};USAGE_F.forEach(f=>{days[f.id]=[...new Set(u[f.id]||[])].sort((a,b)=>a-b);});
@@ -7221,7 +7225,14 @@ async function openUsageReport(){
       const em=String(e.email).toLowerCase(), tday={}, todayStr=_usageDay();
       USAGE_F.forEach(f=>{ const t=times[em+'|'+f.id+'|'+todayStr]; if(t) tday[f.id]=t; });
       const att=(blk[em]||[]).sort().reverse();
-      return {id:e.id,name:e.full_name||e.email,dept:dept?.name||'ללא מחלקה',color:dept?.color||'#64748b',days,tday,lastSeen:e.last_seen||null,blocked:e.status==='rejected',att};
+      const _deptName = e.role==='manager' ? 'ניהול' : (dept?.name||'ללא מחלקה');
+      return {id:e.id,name:e.full_name||e.email,dept:_deptName,color:dept?.color||(e.role==='manager'?'#3b82f6':'#64748b'),days,tday,lastSeen:e.last_seen||null,blocked:e.status==='rejected',att};
+    });
+    _UZ.mgrLogins=(employees||[]).filter(e=>e.email&&_isPrimMgr(e)).map(e=>{
+      const em=String(e.email).toLowerCase();
+      const rows=(data||[]).filter(r=>String(r.email||'').toLowerCase()===em && r.feature==='login' && r.created_at)
+        .map(r=>r.created_at).sort((a,b)=>String(b).localeCompare(String(a)));
+      return {name:e.full_name||e.email, rows};
     });
     _UZ.hasData=(data||[]).length>0;
     usageRender();
@@ -7306,6 +7317,15 @@ function usageRender(){
   const f=F.find(x=>x.id===Z.sel), nv=E.filter(e=>cnt(e,Z.sel)===0);
   h+=`<div class="uz-card"><h3>לא נכנסו ל${f.i} ${f.n} <span class="dn">(${nv.length})</span></h3>
     ${nv.length?nv.map(e=>{const L=last(e,Z.sel);return `<div class="nm"><span>${e.name} <span class="dn">· ${e.dept}</span></span><span class="dn">${L===null?'אין כניסה ב-30 יום':'לאחרונה '+dl(L)}</span></div>`;}).join(''):'<div class="dn">כולם נכנסו 🎉</div>'}</div></div>`;
+  // 👑 כניסות המנהל — בסוף הדוח
+  if(Z.mgrLogins && Z.mgrLogins.length){
+    h+=`<div class="uz-card" style="margin-top:16px;border-color:#fed7aa;background:#fffaf4"><h3 style="margin:0 0 8px;color:#c2410c">👑 כניסות המנהל</h3>`;
+    Z.mgrLogins.forEach(m=>{
+      h += m.rows.length ? m.rows.slice(0,40).map(ts=>`<div class="nm"><span class="who"><span class="av" style="background:#f97316;width:24px;height:24px;font-size:10px">${(m.name||'?')[0]}</span><b>${m.name}</b></span><span class="dn">${_fmtWhen(ts)}</span></div>`).join('')
+        : `<div class="dn">${m.name}: אין כניסות ברשומה</div>`;
+    });
+    h+=`</div>`;
+  }
   document.getElementById('uz-body').innerHTML=h;
   if(Z.blkOpen) usageBlkList();
 }
