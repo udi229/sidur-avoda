@@ -4008,11 +4008,17 @@ function checkPin(){
   else if(pinTarget==='secondary'&&val===MANAGER_PIN2){hidePin();enterMgr('אפרת','secondary');}
   else document.getElementById('pin-err').textContent='❌ קוד שגוי';
 }
-function enterMgr(label='מנהל',type='primary'){
+function enterMgr(label='מנהל',type='primary',realEmp=null){
   isMgr=true;
   window._mgrType=type;
-  currentUser={email:'manager@local',id:'manager-local'};
-  currentEmp={id:'manager-local',full_name:label,email:'manager@local',role:'manager',department_id:null,position_percent:100};
+  if(realEmp){
+    // כניסה עם חשבון אמיתי (מייל+סיסמה) — שומרים את הזהות האמיתית
+    currentUser={email:realEmp.email,id:realEmp.id};
+    currentEmp=realEmp;
+  } else {
+    currentUser={email:'manager@local',id:'manager-local'};
+    currentEmp={id:'manager-local',full_name:label,email:'manager@local',role:'manager',department_id:null,position_percent:100};
+  }
   // save manager session
   try{ localStorage.setItem('mgr-session', JSON.stringify({label,type,ts:Date.now()})); } catch(e){}
   document.getElementById('auth-screen').style.display='none';
@@ -4176,6 +4182,12 @@ async function initApp(user){
     // נכנס בעבר ונחסם → "שגיאת חיבור" מוסווית. נדחה בהרשמה (מעולם לא נכנס) → "משתמש לא מאושר"
     if(currentEmp.last_seen){ showApprovalRejectedScreen(currentEmp); logBlockedAttempt(); }
     else { showNotApprovedScreen(currentEmp); logBlockedAttempt(); }
+    return;
+  }
+  // מנהל עם חשבון אמיתי → מצב מנהל מלא, במקום כניסת PIN
+  if(currentEmp && currentEmp.role==='manager'){
+    const _mt = currentEmp.mgr_type || ((currentEmp.email||'').toLowerCase()==='efratn@kan.org.il' ? 'secondary' : 'primary');
+    enterMgr(currentEmp.full_name||'מנהל', _mt, currentEmp);
     return;
   }
   startBlockWatch();
