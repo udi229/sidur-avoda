@@ -1526,7 +1526,8 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
     .vcal-week{--vcal-lane:15px}
     .vcal-week .cal-day{min-height:56px!important}
     .vcal-bar{font-size:9.5px;padding:0 3px;margin:0 1px}
-    .vcal-hlab{display:none}
+    .vcal-week .cal-day{min-height:62px!important}
+    .vcal-hlab{font-size:7.5px;right:14px;left:2px}
   }
   @media (max-width:600px){ #nav-usage .nav-usage-lbl{display:none} #nav-usage{padding-left:10px;padding-right:10px} }
 </style>
@@ -7188,7 +7189,7 @@ async function openUsageReport(){
       @media(max-width:820px){#usage-ov .uz-g2{grid-template-columns:1fr} #usage-ov .hm{display:none}}
     </style>
     <div class="uz-wrap">
-      <div class="uz-top"><h2>📊 שימוש באפליקציה</h2><button class="uz-close" onclick="closeUsageReport()">✕ סגור</button></div>
+      <div class="uz-top"><h2>📊 שימוש באפליקציה</h2><div style="display:flex;gap:8px"><button class="uz-close" onclick="openUsageReport()" title="משיכת נתונים טריים מהשרת">↻ רענן</button><button class="uz-close" onclick="closeUsageReport()">✕ סגור</button></div></div>
       <div class="uz-sub">כל מסך נספר פעם אחת ביום לכל עובד · מנהלים (כניסה בקוד) לא נספרים</div>
       <div id="uz-body"><div style="padding:30px;text-align:center;color:#64748b">טוען נתונים...</div></div>
     </div>
@@ -7317,13 +7318,19 @@ function usageRender(){
   const f=F.find(x=>x.id===Z.sel), nv=E.filter(e=>cnt(e,Z.sel)===0);
   h+=`<div class="uz-card"><h3>לא נכנסו ל${f.i} ${f.n} <span class="dn">(${nv.length})</span></h3>
     ${nv.length?nv.map(e=>{const L=last(e,Z.sel);return `<div class="nm"><span>${e.name} <span class="dn">· ${e.dept}</span></span><span class="dn">${L===null?'אין כניסה ב-30 יום':'לאחרונה '+dl(L)}</span></div>`;}).join(''):'<div class="dn">כולם נכנסו 🎉</div>'}</div></div>`;
-  // 👑 כניסות המנהל — בסוף הדוח
+  // 👑 כניסות המנהל — בסוף הדוח, סגור כברירת מחדל
   if(Z.mgrLogins && Z.mgrLogins.length){
-    h+=`<div class="uz-card" style="margin-top:16px;border-color:#fed7aa;background:#fffaf4"><h3 style="margin:0 0 8px;color:#c2410c">👑 כניסות המנהל</h3>`;
-    Z.mgrLogins.forEach(m=>{
-      h += m.rows.length ? m.rows.slice(0,40).map(ts=>`<div class="nm"><span class="who"><span class="av" style="background:#f97316;width:24px;height:24px;font-size:10px">${(m.name||'?')[0]}</span><b>${m.name}</b></span><span class="dn">${_fmtWhen(ts)}</span></div>`).join('')
-        : `<div class="dn">${m.name}: אין כניסות ברשומה</div>`;
-    });
+    const _mtot=Z.mgrLogins.reduce((s,m)=>s+m.rows.length,0);
+    h+=`<div class="uz-card" style="margin-top:16px;border-color:#fed7aa;background:#fffaf4">
+      <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="_UZ.mgrOpen=!_UZ.mgrOpen;usageRender()">
+        <h3 style="margin:0;color:#c2410c">👑 כניסות המנהל <span class="dn">(${_mtot})</span></h3>
+        <span class="dn" style="font-size:16px">${Z.mgrOpen?'▲':'▼'}</span></div>`;
+    if(Z.mgrOpen){
+      Z.mgrLogins.forEach(m=>{
+        h += m.rows.length ? m.rows.slice(0,40).map(ts=>`<div class="nm"><span class="who"><span class="av" style="background:#f97316;width:24px;height:24px;font-size:10px">${(m.name||'?')[0]}</span><b>${m.name}</b></span><span class="dn">${_fmtWhen(ts)}</span></div>`).join('')
+          : `<div class="dn">${m.name}: אין כניסות ברשומה</div>`;
+      });
+    }
     h+=`</div>`;
   }
   document.getElementById('uz-body').innerHTML=h;
@@ -8338,7 +8345,7 @@ function renderCal(cid,year,month,reqs){
       const de=document.createElement('div');
       de.className='cal-day'+(d.getMonth()!==month?' other-month':'')+(ds===td?' today':'')+(hol?' holiday neon':'')+(hol&&isMem(hol)?' mem':'')+(hol&&hol.startsWith('ערב')?' eve':'');
       de.style.gridColumn=i+1;
-      if(hol){const hl=document.createElement('div');hl.className='vcal-hlab holiday-label';hl.textContent=(isMem(hol)?'':'✡ ')+hol;hl.title=hol;de.appendChild(hl);}
+      if(hol){const hl=document.createElement('div');hl.className='vcal-hlab';hl.textContent=(isMem(hol)?'':'✡ ')+hol;hl.title=hol;de.appendChild(hl);}
       const ne=document.createElement('div');ne.className='cal-day-num';ne.textContent=d.getDate();ne.style.position='relative';ne.style.zIndex='3';de.appendChild(ne);
       wk.appendChild(de);
       if(hidden[i]>0){
