@@ -7083,9 +7083,14 @@ function logUsage(feature){
     // מנהל ראשי (אודי): רק כניסות נרשמות. מנהלת משנית (אפרת) ועובדים: הכל.
     if(isMgr && window._mgrType==='primary' && feature!=='login') return;
     const email=String(currentEmp.email).toLowerCase(), day=_usageDay();
+    const dept=(departments||[]).find(d=>d.id===currentEmp.department_id);
+    // ספירת כניסות: כל כניסה נרשמת פעם בדקה (login@HH-MM)
+    if(feature==='login'){
+      const nn=new Date(), hf='login@'+nn.getHours()+'-'+nn.getMinutes(), hk='usage:'+day+':'+email+':'+hf;
+      try{ if(!localStorage.getItem(hk)){ sb.from('app_usage').upsert({day,email,name:currentEmp.full_name||'',dept:dept?.name||'',feature:hf},{onConflict:'day,email,feature',ignoreDuplicates:true}).then(({error})=>{ if(!error){ try{localStorage.setItem(hk,'1');}catch(_){} } }); } }catch(_){}
+    }
     const key='usage:'+day+':'+email+':'+feature;
     try{ if(localStorage.getItem(key)) return; }catch(_){}
-    const dept=(departments||[]).find(d=>d.id===currentEmp.department_id);
     sb.from('app_usage').upsert({day,email,name:currentEmp.full_name||'',dept:dept?.name||'',feature},{onConflict:'day,email,feature',ignoreDuplicates:true})
       .then(({error})=>{ if(!error){ try{ localStorage.setItem(key,'1'); }catch(_){} } });
   }catch(e){}
@@ -7215,11 +7220,12 @@ async function openUsageReport(){
     }
     const today=new Date(); today.setHours(0,0,0,0);
     const idx=ds=>{const [y,m,d]=ds.split('-').map(Number);return _UZ.days-1-Math.round((today-new Date(y,m-1,d))/86400000);};
-    const byEmail={}, times={}, blk={};
-    (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase();
-      if(String(r.feature||'').startsWith('blocked@')){ (blk[e]=blk[e]||[]).push(r.created_at); return; }
-      if(r.created_at){ const k=e+'|'+r.feature+'|'+r.day; times[k]=r.created_at; }});
-    (data||[]).filter(r=>!String(r.feature||'').startsWith('blocked@')).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
+    const byEmail={}, times={}, blk={}, hits={};
+    (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase(); const f=String(r.feature||'');
+      if(f.startsWith('blocked@')){ (blk[e]=blk[e]||[]).push(r.created_at); return; }
+      if(f.startsWith('login@')){ const i=idx(r.day); if(i>=0&&i<_UZ.days){ (hits[e]=hits[e]||{}); hits[e][i]=(hits[e][i]||0)+1; } return; }
+      if(r.created_at){ const k=e+'|'+f+'|'+r.day; times[k]=r.created_at; }});
+    (data||[]).filter(r=>{const _f=String(r.feature||'');return !_f.startsWith('blocked@')&&!_f.startsWith('login@');}).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
     const _isPrimMgr=e=>e.role==='manager'&&((e.mgr_type==='primary')||((e.email||'').toLowerCase()==='udib@kan.org.il'));
     _UZ.emp=(employees||[]).filter(e=>e.email&&e.status!=='pending'&&!_isPrimMgr(e)).map(e=>{
       const dept=(departments||[]).find(d=>d.id===e.department_id);
@@ -7231,7 +7237,7 @@ async function openUsageReport(){
       USAGE_F.forEach(f=>{ const t=times[em+'|'+f.id+'|'+todayStr]; if(t) tday[f.id]=t; });
       const att=(blk[em]||[]).sort().reverse();
       const _deptName = e.role==='manager' ? 'ניהול' : (dept?.name||'ללא מחלקה');
-      return {id:e.id,name:e.full_name||e.email,dept:_deptName,color:dept?.color||(e.role==='manager'?'#3b82f6':'#64748b'),days,tday,lastSeen:e.last_seen||null,blocked:e.status==='rejected',att};
+      return {id:e.id,name:e.full_name||e.email,dept:_deptName,color:dept?.color||(e.role==='manager'?'#3b82f6':'#64748b'),days,tday,lastSeen:e.last_seen||null,blocked:e.status==='rejected',att,hitsByDay:hits[em]||{}};
     });
     _UZ.mgrLogins=(employees||[]).filter(e=>e.email&&_isPrimMgr(e)).map(e=>{
       const em=String(e.email).toLowerCase();
@@ -7270,6 +7276,7 @@ function usageRender(){
   const inPer=d=>d>=D-Z.per;
   const dl=d=>{const a=D-1-d;return a===0?'היום':a===1?'אתמול':`לפני ${a} ימים`;};
   const cnt=(e,f)=>e.days[f].filter(inPer).length;
+  const hitsIn=(e)=>{let s=0;const hb=e.hitsByDay||{};for(const k in hb){if(+k>=D-Z.per)s+=hb[k];}return s;};
   const last=(e,f)=>{const a=e.days[f];return a.length?a[a.length-1]:null;};
   const E=Z.emp.filter(e=>!e.blocked&&(Z.dept==='all'||e.dept===Z.dept));
   const depts=[...new Set(Z.emp.map(e=>e.dept))];
@@ -7324,16 +7331,17 @@ function usageRender(){
     <div class="uz-seg">${PERS.map(([v,l])=>`<button class="${v===Z.per?'on':''}" onclick="_UZ.per=${v};usageRender()">${l}</button>`).join('')}</div></div>`;
   h+=`<div class="uz-kpis">${F.map(f=>{
     const users=E.filter(e=>cnt(e,f.id)>0).length;
+    const entriesTot=f.id==='login'?E.reduce((a,e)=>a+hitsIn(e),0):null;
     const ser=[...Array(14)].map((_,k)=>E.filter(e=>e.days[f.id].includes(D-14+k)).length);const mx=Math.max(1,...ser);
     return `<div class="uz-kpi${Z.sel===f.id?' on':''}" onclick="_UZ.sel='${f.id}';usageRender()"><div class="t">${f.i} ${f.n}</div>
-      <div class="n">${users}<small> / ${E.length} עובדים</small></div><div class="p">${Math.round(users/tot*100)}% נכנסו ${Z.per===1?'היום':'ב-'+Z.per+' הימים האחרונים'}</div>
+      <div class="n">${users}<small> / ${E.length} עובדים</small></div><div class="p">${Math.round(users/tot*100)}% נכנסו ${Z.per===1?'היום':'ב-'+Z.per+' הימים האחרונים'}</div>${f.id==='login'?`<div class="p" style="color:#0f172a;font-weight:800">סה״כ ${entriesTot} כניסות</div>`:''}
       <div class="uz-spark">${ser.map((v,k)=>`<i title="${dl(D-14+k)}: ${v}" style="height:${Math.max(6,v/mx*100)}%;background:${f.c};opacity:${k===13?1:.55}"></i>`).join('')}</div></div>`;}).join('')}</div>`;
   const s=Z.sort;
-  const rows=[...E].sort((a,b)=>s.k==='name'?a.name.localeCompare(b.name,'he')*-s.dir:(cnt(a,s.k)-cnt(b,s.k))*s.dir||a.name.localeCompare(b.name,'he'));
-  h+=`<div class="uz-g2"><div class="uz-card"><h3>מי משתמש במה <span class="dn">· מספר ימים שנכנסו (${PERS.find(p=>p[0]===Z.per)[1]}) · לחץ על עובד לפירוט</span></h3><div style="overflow-x:auto"><table>
+  const rows=[...E].sort((a,b)=>s.k==='name'?a.name.localeCompare(b.name,'he')*-s.dir:(((s.k==='login'?hitsIn(a):cnt(a,s.k))-(s.k==='login'?hitsIn(b):cnt(b,s.k)))*s.dir||a.name.localeCompare(b.name,'he')));
+  h+=`<div class="uz-g2"><div class="uz-card"><h3>מי משתמש במה <span class="dn">· 🔑 = מספר כניסות, השאר = ימים (${PERS.find(p=>p[0]===Z.per)[1]}) · לחץ על עובד לפירוט</span></h3><div style="overflow-x:auto"><table>
     <tr><th onclick="usageSort('name')">עובד</th>${F.map(f=>`<th onclick="usageSort('${f.id}')">${f.i} <span class="hm">${f.n}</span>${s.k===f.id?(s.dir<0?' ▼':' ▲'):''}</th>`).join('')}<th class="hm">נראה לאחרונה</th></tr>
     ${rows.map(e=>{const L=last(e,'login');return `<tr class="r" onclick="usageOpenDrawer('${e.id}')"><td><div class="who"><div class="av" style="background:${e.color}">${(e.name||'?')[0]}</div><div><div style="font-weight:700">${e.name}</div><div class="dn">${e.dept}</div></div></div></td>
-      ${F.map(f=>{const n=cnt(e,f.id),r=Math.min(n/Math.max(Z.per,1),1);return `<td>${n?`<span class="cell" style="background:${f.c}${Math.round(25+r*200).toString(16).padStart(2,'0')};color:${r>.5?'#fff':'#1e293b'}">${n}</span>`:'<span class="zero">—</span>'}</td>`;}).join('')}
+      ${F.map(f=>{const n=(f.id==='login'?hitsIn(e):cnt(e,f.id)),r=Math.min(n/Math.max(Z.per,1),1);return `<td>${n?`<span class="cell" style="background:${f.c}${Math.round(25+r*200).toString(16).padStart(2,'0')};color:${r>.5?'#fff':'#1e293b'}">${n}</span>`:'<span class="zero">—</span>'}</td>`;}).join('')}
       <td class="dn hm">${L===null?'<span class="pill">אין נתונים</span>':(L>=D-2&&e.lastSeen&&_fmtWhen(e.lastSeen).match(/^(היום|אתמול)/)?_fmtWhen(e.lastSeen):dl(L))}</td></tr>`;}).join('')}
     </table></div></div>`;
   const f=F.find(x=>x.id===Z.sel), nv=E.filter(e=>cnt(e,Z.sel)===0);
