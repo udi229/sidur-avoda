@@ -7164,6 +7164,9 @@ async function openUsageReport(){
       #usage-ov .uz-seg button{border:none;background:none;padding:6px 14px;border-radius:999px;font:700 13px inherit;cursor:pointer;color:#64748b}
       #usage-ov .uz-seg button.on{background:#F97316;color:#fff}
       #usage-ov select{font:600 13px inherit;padding:7px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
+      #usage-ov .uz-tabs{display:flex;gap:6px;overflow-x:auto;margin:2px 0 14px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
+      #usage-ov .uz-tabs button{flex:0 0 auto;padding:9px 15px;border:1px solid #e2e8f0;background:#fff;border-radius:999px;font:700 13px 'Heebo',sans-serif;color:#475569;cursor:pointer;white-space:nowrap}
+      #usage-ov .uz-tabs button.on{background:#1e293b;color:#fff;border-color:#1e293b}
       #usage-ov .uz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
       #usage-ov .uz-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;cursor:pointer}
       #usage-ov .uz-kpi.on{border-color:#F97316;box-shadow:0 0 0 2px rgba(249,115,22,.15)}
@@ -7296,10 +7299,15 @@ function usageRender(){
       <div id="uz-blk-list"></div>`:''}</div>`;
   // התראת ניסיונות כניסה למעלה — רק אם יש חסום שניסה להיכנס ב-48 השעות האחרונות
   if(_attRecent.length) h+=attHtml;
-  // ── סינון מחלקה ──
-  h+=`<div class="uz-bar"><select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
+  // ── לשוניות: בחירת מה לראות (מצמצם גלילה) ──
+  const TABS=[['stats','📊 סטטיסטיקה'],['recent','🕒 נכנסו לאחרונה'],['blocks','🔒 חסימות'+(nBlk?` (${nBlk})`:'')],['mgr','👑 מנהל']];
+  const _tab=Z.tab||'stats';
+  h+=`<div class="uz-tabs">${TABS.map(([v,l])=>`<button class="${v===_tab?'on':''}" onclick="_UZ.tab='${v}';usageRender()">${l}</button>`).join('')}</div>`;
+  // ── סינון מחלקה (רק בלשוניות סטטיסטיקה / נכנסו לאחרונה) ──
+  if(_tab==='stats'||_tab==='recent') h+=`<div class="uz-bar"><select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
     ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
   // ── נכנסו לאחרונה (שמי) ──
+  if(_tab==='recent'){
   const rv=Z.rv||'dept';
   const lastTs=e=>{ if(e.lastSeen) return new Date(e.lastSeen).getTime(); const L=last(e,'login'); return L===null?0:(Date.now()-(D-1-L)*86400000-43200000); };
   const todayIcons=e=>F.filter(f=>f.id!=='login'&&e.days[f.id].includes(D-1)).map(f=>`<span title="${f.n}">${f.i}</span>`).join(' ');
@@ -7329,7 +7337,9 @@ function usageRender(){
     });
   }
   h+=`</div>`;
+  }
   // ── סטטיסטיקות מפורטות ──
+  if(_tab==='stats'){
   h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h3 style="margin:0;font-size:16px">📈 סטטיסטיקות מפורטות</h3>
     <div class="uz-seg">${PERS.map(([v,l])=>`<button class="${v===Z.per?'on':''}" onclick="_UZ.per=${v};usageRender()">${l}</button>`).join('')}</div></div>`;
   h+=`<div class="uz-kpis">${F.map(f=>{
@@ -7350,11 +7360,15 @@ function usageRender(){
   const f=F.find(x=>x.id===Z.sel), nv=E.filter(e=>cnt(e,Z.sel)===0);
   h+=`<div class="uz-card"><h3>לא נכנסו ל${f.i} ${f.n} <span class="dn">(${nv.length})</span></h3>
     ${nv.length?nv.map(e=>{const L=last(e,Z.sel);return `<div class="nm"><span>${e.name} <span class="dn">· ${e.dept}</span></span><span class="dn">${L===null?'אין כניסה ב-30 יום':'לאחרונה '+dl(L)}</span></div>`;}).join(''):'<div class="dn">כולם נכנסו 🎉</div>'}</div></div>`;
-  // ניסיונות כניסה (היסטוריה, ללא חדשים) + חסימת עובדים — בתחתית הדוח
+  }
+  // ── לשונית חסימות: ניסיונות + חסימת עובדים ──
+  if(_tab==='blocks'){
   if(BA.length && !_attRecent.length) h+=attHtml;
   h+=blkHtml;
-  // 👑 כניסות המנהל — בסוף הדוח, סגור כברירת מחדל
-  if(Z.mgrLogins && Z.mgrLogins.length){
+  }
+  // 👑 כניסות המנהל — לשונית נפרדת
+  if(_tab==='mgr' && (!Z.mgrLogins || !Z.mgrLogins.length)) h+='<div class="uz-card"><div class="dn">אין נתוני כניסות מנהל ברשומה</div></div>';
+  if(_tab==='mgr' && Z.mgrLogins && Z.mgrLogins.length){
     const _mtot=Z.mgrLogins.reduce((s,m)=>s+m.rows.length,0);
     h+=`<div class="uz-card" style="margin-top:16px;border-color:#fed7aa;background:#fffaf4">
       <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="_UZ.mgrOpen=!_UZ.mgrOpen;usageRender()">
@@ -7369,7 +7383,7 @@ function usageRender(){
     h+=`</div>`;
   }
   document.getElementById('uz-body').innerHTML=h;
-  if(Z.blkOpen) usageBlkList();
+  if(Z.blkOpen && document.getElementById('uz-blk-list')) usageBlkList();
 }
 function usageBlkList(){
   const el=document.getElementById('uz-blk-list'); if(!el) return;
