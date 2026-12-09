@@ -7825,7 +7825,6 @@ function logout(){
   // Clear remembered user and admin mode
   localStorage.removeItem('rememberedUser');
   localStorage.removeItem('isAdmin');
-  document.getElementById('admin-btn-app').style.display='none';
   // Restore employee tabs visibility
   const rBtn=document.querySelector('[data-tab="tab-request"]');
   const cBtn=document.querySelector('[data-tab="tab-calendar"]');
@@ -7839,7 +7838,6 @@ async function enterApp(adminMode=false,viewerMode=false){
   await loadShared();
   isAdmin=adminMode;isViewer=viewerMode;
   ['tab-rep-btn','tab-admin-btn','tab-admin-cal-btn','tab-admin-req-btn','tab-admin-settings-btn','tab-viewer-btn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
-  document.getElementById('admin-btn-app').style.display='none';
   const rBtn=document.querySelector('[data-tab="tab-request"]');
   rBtn.style.opacity='';rBtn.style.pointerEvents='';
   if(isAdmin){
@@ -7862,7 +7860,6 @@ async function enterApp(adminMode=false,viewerMode=false){
   } else {
     document.getElementById('header-name').textContent=currentUser.name;
     document.getElementById('header-dept').textContent=currentUser.dept;
-    // admin-btn-app hidden permanently
     if(Object.values(DB.deptReps).includes(currentUser.id)) document.getElementById('tab-rep-btn').style.display='flex';
     if(DB.viewers.includes(currentUser.id)) document.getElementById('tab-viewer-btn').style.display='flex';
     document.getElementById('req-name').value=currentUser.name;
