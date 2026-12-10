@@ -3916,7 +3916,7 @@ async function _handleAuth(){
       setMsg('שגיאה בהתחברות, נסה שוב.');
       return;
     }
-    // Delete any old employee record and re-insert fresh
+    // Upsert employee record (update-or-insert, never delete)
     // dept can be UUID or dept name (fallback)
     let deptId=dept, deptName=dept;
     // If it looks like a UUID, it's from Supabase
@@ -3945,18 +3945,26 @@ async function _handleAuth(){
     }catch(e){}
     const preservedRole=existingEmp?.role||'employee';
     const preservedPos=existingEmp?.position_percent||100;
-    await sb.from('employees').delete().eq('email',email);
     // New registrations start as 'pending' for manager approval.
     // משתמש שנוצר/אושר ע"י מנהל נשאר מאושר; משתמש חסום נשאר חסום (לא עוקף חסימה ע"י הרשמה מחדש)
     const newStatus = existingEmp?.status==='approved' ? 'approved' : existingEmp?.status==='rejected' ? 'rejected' : 'pending';
     const _keepSeen = existingEmp?.last_seen ? {last_seen:existingEmp.last_seen} : {};
-    const {error:empErr}=await sb.from('employees').insert({full_name:name,email,role:preservedRole,department_id:deptId||null,position_percent:preservedPos,phone:phone||null,status:newStatus,..._keepSeen});
+    const _empRow = {full_name:name,email,role:preservedRole,department_id:deptId||null,position_percent:preservedPos,phone:phone||null,status:newStatus,..._keepSeen};
+    // עדכן-או-הכנס (בלי מחיקה) — רשומת העובד לעולם לא נמחקת, כך שהכנסה שנכשלת לא תגרום לאובדן נתונים
+    let empErr=null;
+    if(existingEmp){
+      ({error:empErr}=await sb.from('employees').update(_empRow).eq('email',email));
+    } else {
+      ({error:empErr}=await sb.from('employees').insert(_empRow));
+    }
     if(empErr){
-      console.error('employee insert error:',empErr.message);
-      // אם השגיאה היא על עמודת phone — נכניס בלי phone
+      console.error('employee save error:',empErr.message);
+      // אם השגיאה היא על עמודת phone — ננסה בלי phone
       if(empErr.message?.includes('phone')){
-        await sb.from('employees').insert({full_name:name,email,role:preservedRole,department_id:deptId||null,position_percent:preservedPos,status:newStatus,..._keepSeen});
-        console.warn('phone column missing in DB — inserted without phone. Run: ALTER TABLE employees ADD COLUMN IF NOT EXISTS phone text;');
+        const {phone:_ph, ..._noPhone}=_empRow;
+        if(existingEmp){ await sb.from('employees').update(_noPhone).eq('email',email); }
+        else { await sb.from('employees').insert(_noPhone); }
+        console.warn('phone column missing in DB — saved without phone. Run: ALTER TABLE employees ADD COLUMN IF NOT EXISTS phone text;');
       }
     }
     sessionStorage.removeItem('reg-data');
