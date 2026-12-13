@@ -921,7 +921,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
     top:calc(50% - 42px - 150px); left:calc(50% - 42px);
     background:radial-gradient(circle at 38% 32%,#3d1a08,#0e0502);
     animation:pulseLoz 3.2s ease-in-out infinite; }
-  /* דף קשר — ימין-תחתון */
   .hub-p3 { width:90px; height:90px;
     top:calc(50% - 45px + 130px); left:calc(50% - 45px + 118px);
     background:radial-gradient(circle at 38% 32%,#3a0e1a,#0e0408);
@@ -2789,17 +2788,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <span class="hub-p-icon">📋</span>
         <span class="hub-p-label" style="color:#E8550A">לוז</span>
       </button>
-      <!-- דף קשר מוסתר זמנית: הכפתור והצבע נשארים, בלי כיתוב ובלי לחיצה.
-           להחזרה: (לחיצה כרגע רק נרשמת כ'ניסיון לאנשי קשר' בדוח השימוש) onclick="hubGoZoom(event,'contact','#ff4466')" + כיתוב "דף קשר" ב-hub-p-label + הסרת pointer-events:none -->
-      <button class="hub-planet hub-p3" id="hub-contact-btn" tabindex="-1" aria-hidden="true" onclick="logUsage('contacts_try')" style="display:none;cursor:default;filter:none">
-        <span class="hub-p-icon">📞</span>
-        <span class="hub-p-label" style="color:#ff6688"></span>
-      </button>
-      <button class="hub-planet hub-p3" id="hub-contact-soon" style="display:none;opacity:0.4;cursor:not-allowed;filter:grayscale(0.5)" disabled>
-        <span class="hub-p-icon">📞</span>
-        <span class="hub-p-label" style="color:#ff6688">דף קשר</span>
-        <span style="font-size:8px;color:#ff446888;position:relative;z-index:2;letter-spacing:0.5px">בקרוב</span>
-      </button>
     </div>
 
     <!-- SUN — סידורים -->
@@ -2870,7 +2858,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
   <div id="reg-f">
     <div class="fg"><label style="color:#5a6880">שם מלא</label><input type="text" id="a-name" placeholder="ישראל ישראלי" style="background:white;border-color:#c0cce0;color:#1a2030" /></div>
     <div class="fg"><label style="color:#5a6880">מחלקה</label><select id="a-dept" style="background:white;border-color:#c0cce0;color:#1a2030"><option value="">-- בחר מחלקה --</option></select></div>
-    <div class="fg" style="display:none"><label style="color:#5a6880">טלפון</label><input type="tel" id="a-phone" placeholder="050-0000000" dir="ltr" style="background:white;border-color:#c0cce0;color:#1a2030" /></div>
   </div>
   <button class="btn-p" id="a-btn" onclick="primeAudio();handleAuth()" style="animation:onair 1.2s ease-in-out infinite;font-size:20px;font-weight:900;letter-spacing:6px;border:2px solid #ff2200">ON AIR</button>
   <!-- כניסת מנהל עברה למייל+סיסמה (אין יותר PIN בקוד) -->
@@ -2902,7 +2889,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
       <div class="hdr-nav">
         <button class="nav-btn active" onclick="showView('schedule',event)">סידור</button>
         <button class="nav-btn" id="nav-stats" style="display:none" onclick="showView('stats',event)">סטטיסטיקות</button>
-        <button class="nav-btn" id="nav-usage" style="display:none" onclick="openUsageReport()" title="שימוש באפליקציה">📊<span class="nav-usage-lbl"> שימוש</span></button>
         <button class="nav-btn" id="nav-vacation" style="display:none" onclick="showView('vacation',event)">🏖 חופשות</button>
         <button class="nav-btn" id="nav-loz" style="display:none" onclick="showView('loz',event)">📋 לוז</button>
       </div>
@@ -3065,7 +3051,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <h3 onclick="toggleSetSec(this)">📊 שימוש באפליקציה</h3>
         <div class="set-sec-body">
         <div class="notice n-info" style="margin-bottom:14px">💡 מי נכנס לסידור, ללוח החופשות, ללוז ולאנשי הקשר — ב-30 הימים האחרונים. כל מסך נספר פעם אחת ביום לכל עובד.</div>
-        <button class="btn-add" style="width:100%" onclick="openUsageReport()">📊 פתח דוח שימוש</button>
       </div>
       </div>
       <div class="set-sec collapsed" id="create-user-sec">
@@ -3075,7 +3060,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
           <input class="s-inp" id="cu-name" placeholder="שם מלא" />
           <input class="s-inp" id="cu-email" placeholder="אימייל" dir="ltr" />
-          <input class="s-inp" id="cu-phone" placeholder="טלפון" dir="ltr" />
           <input class="s-inp" id="cu-pass" placeholder="סיסמה ראשונית (6+ תווים)" dir="ltr" />
           <select class="s-inp" id="cu-dept"></select>
           <select class="s-inp" id="cu-role"><option value="employee">עובד</option><option value="team_lead">ראש צוות</option></select>
@@ -3858,7 +3842,6 @@ async function _handleAuth(){
   } else {
     const name=document.getElementById('a-name').value.trim();
     const dept=document.getElementById('a-dept').value;
-    const phone=(document.getElementById('a-phone')?.value||'').trim();
     if(!name){setMsg('נא למלא שם מלא');return;}
     if(!dept){setMsg('נא לבחור מחלקה');return;}
     let authData;
@@ -3940,16 +3923,15 @@ async function _handleAuth(){
     // Check if employee already exists - preserve role and position
     let existingEmp=null;
     try{
-      const {data:empData}=await sb.from('employees').select('role,position_percent,status,last_seen').eq('email',email).maybeSingle();
+      const {data:empData}=await sb.from('employees').select('role,position_percent,status').eq('email',email).maybeSingle();
       existingEmp=empData;
     }catch(e){}
     const preservedRole=existingEmp?.role||'employee';
     const preservedPos=existingEmp?.position_percent||100;
     // New registrations start as 'pending' for manager approval.
-    // משתמש שנוצר/אושר ע"י מנהל נשאר מאושר; משתמש חסום נשאר חסום (לא עוקף חסימה ע"י הרשמה מחדש)
+    // משתמש שנוצר/אושר ע"י מנהל נשאר מאושר; משתמש שנדחה בהרשמה נשאר דחוי (לא עוקף ע"י הרשמה מחדש)
     const newStatus = existingEmp?.status==='approved' ? 'approved' : existingEmp?.status==='rejected' ? 'rejected' : 'pending';
-    const _keepSeen = existingEmp?.last_seen ? {last_seen:existingEmp.last_seen} : {};
-    const _empRow = {full_name:name,email,role:preservedRole,department_id:deptId||null,position_percent:preservedPos,phone:phone||null,status:newStatus,..._keepSeen};
+    const _empRow = {full_name:name,email,role:preservedRole,department_id:deptId||null,position_percent:preservedPos,status:newStatus};
     // עדכן-או-הכנס (בלי מחיקה) — רשומת העובד לעולם לא נמחקת, כך שהכנסה שנכשלת לא תגרום לאובדן נתונים
     let empErr=null;
     if(existingEmp){
@@ -3959,13 +3941,6 @@ async function _handleAuth(){
     }
     if(empErr){
       console.error('employee save error:',empErr.message);
-      // אם השגיאה היא על עמודת phone — ננסה בלי phone
-      if(empErr.message?.includes('phone')){
-        const {phone:_ph, ..._noPhone}=_empRow;
-        if(existingEmp){ await sb.from('employees').update(_noPhone).eq('email',email); }
-        else { await sb.from('employees').insert(_noPhone); }
-        console.warn('phone column missing in DB — saved without phone. Run: ALTER TABLE employees ADD COLUMN IF NOT EXISTS phone text;');
-      }
     }
     sessionStorage.removeItem('reg-data');
     await initApp(authData.user);
@@ -4043,15 +4018,6 @@ function enterMgr(label='מנהל',type='primary',realEmp=null){
     try{ updateWeekUI();renderDeptTabs();renderSchedule(); }catch(e){}
     try{ alert('שגיאה בטעינת הנתונים. בדוק את החיבור ונסה לרענן.'); }catch(e){}
   });
-  // presence for manager — use different key for Udi vs Efrat
-  const presenceKey=window._mgrType==='secondary'?'efratn@kan.org.il':'manager@local';
-  const presenceName=window._mgrType==='secondary'?'אפרת':'אודי';
-  const mgrCh=sb.channel('online-users',{config:{presence:{key:presenceKey}}});
-  mgrCh
-    .on('presence',{event:'sync'},()=>{const state=mgrCh.presenceState();onlineUsers=new Set(Object.keys(state));renderOnlineList();})
-    .on('presence',{event:'join'},({key})=>{onlineUsers.add(key);renderOnlineList();})
-    .on('presence',{event:'leave'},({key})=>{onlineUsers.delete(key);renderOnlineList();})
-    .subscribe(async(status)=>{if(status==='SUBSCRIBED') await mgrCh.track({email:presenceKey,name:presenceName,online_at:new Date().toISOString()});});
 }
 async function logout(){
   if(!isMgr) await sb.auth.signOut();
@@ -4149,47 +4115,21 @@ async function initApp(user){
       currentEmp={id:null,full_name:name,email:user.email,role:'employee',department_id:null,position_percent:100,status:'pending'};
     }
   }
-  // ---- APPROVAL GATE: block users who are pending or rejected ----
+  // ---- APPROVAL GATE: new sign-ups wait for manager approval ----
   // Manager-PIN logins bypass this since they don't go through initApp.
   if(currentEmp && currentEmp.status === 'pending'){
     showApprovalWaitingScreen(currentEmp);
     return;
   }
   if(currentEmp && currentEmp.status === 'rejected'){
-    // נכנס בעבר ונחסם → "שגיאת חיבור" מוסווית. נדחה בהרשמה (מעולם לא נכנס) → "משתמש לא מאושר"
-    if(currentEmp.last_seen){ showApprovalRejectedScreen(currentEmp); logBlockedAttempt(); }
-    else { showNotApprovedScreen(currentEmp); logBlockedAttempt(); }
+    showRegistrationDeclinedScreen(currentEmp);
     return;
   }
   // מנהל עם חשבון אמיתי → מצב מנהל מלא, במקום כניסת PIN
   if(currentEmp && currentEmp.role==='manager'){
     const _mt = currentEmp.mgr_type || ((currentEmp.email||'').toLowerCase()==='efratn@kan.org.il' ? 'secondary' : 'primary');
     enterMgr(currentEmp.full_name||'מנהל', _mt, currentEmp);
-    try{ logUsage('login'); }catch(_){}
     return;
-  }
-  startBlockWatch();
-  try{ logUsage('login'); }catch(_){}
-  if(!window._usageVisHook){
-    window._usageVisHook=true;
-    document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState!=='visible') return;
-      try{
-        logUsage('login');
-        // "נראה לאחרונה" מתעדכן גם בחזרה לאפליקציה (לכל היותר פעם ב-10 דקות)
-        if(!isMgr && !window._isBlockedNow && currentEmp && currentEmp.id && (!window._lastSeenPing || Date.now()-window._lastSeenPing>600000)){
-          window._lastSeenPing=Date.now();
-          const nowIso=new Date().toISOString();
-          sb.from('employees').update({last_seen:nowIso}).eq('id',currentEmp.id).then(({error})=>{
-            if(!error){ currentEmp.last_seen=nowIso; const le=employees.find(e=>e.id===currentEmp.id); if(le) le.last_seen=nowIso; }
-          });
-        }
-        const appEl=document.getElementById('app');
-        if(appEl && appEl.style.display!=='none' && typeof activeView!=='undefined'){
-          logUsage({schedule:'schedule',vacation:'vacation',loz:'loz'}[activeView]);
-        }
-      }catch(_){}
-    });
   }
   document.getElementById('auth-screen').style.display='none';
   showHub();
@@ -4257,34 +4197,6 @@ async function initApp(user){
       }catch(e){ console.warn('vac employee realtime init failed', e); }
     }, 1200);
   }
-  // Track login
-  try{
-    if(currentEmp && currentEmp.id && currentEmp.id !== 'manager-local'){
-      const now=new Date().toISOString();
-      const ws=_loginWeekKey();
-      console.log('[LoginTrack] starting for',currentEmp.full_name,'id=',currentEmp.id);
-      // Fetch current login data (no .catch on .single() - it's not a Promise)
-      let empRow=null;
-      try{
-        const sel=await sb.from('employees').select('last_seen,week_login_count,week_login_week').eq('id',currentEmp.id).single();
-        if(sel.error) console.warn('[LoginTrack] select error:',sel.error);
-        empRow=sel.data;
-      }catch(selEx){ console.warn('[LoginTrack] select exception:',selEx); }
-      let count=1;
-      if(empRow && empRow.week_login_week===ws) count=(empRow.week_login_count||0)+1;
-      const {error:updErr,data:updData}=await sb.from('employees').update({last_seen:now,week_login_count:count,week_login_week:ws}).eq('id',currentEmp.id).select();
-      if(updErr){
-        console.error('[LoginTrack] UPDATE FAILED:',updErr);
-      } else {
-        const localEmp=employees.find(e=>e.id===currentEmp.id);
-        if(localEmp){localEmp.last_seen=now;localEmp.week_login_count=count;localEmp.week_login_week=ws;}
-        currentEmp.last_seen=now;currentEmp.week_login_count=count;
-        console.log('[LoginTrack] ✓ saved count=',count,'ws=',ws,'rows updated:',updData?.length);
-      }
-    } else {
-      console.log('[LoginTrack] skipped — no valid emp id');
-    }
-  }catch(e){ console.warn('[LoginTrack] error:',e); }
   // Debounce to avoid double-renders (self-triggered events)
   let _rtDebounce=null;
   function rtReload(onDone){
@@ -4358,21 +4270,6 @@ async function initApp(user){
   // Always poll as safety net
   window.startPolling();
 
-  // presence channel
-  const presenceCh=sb.channel('online-users',{config:{presence:{key:currentUser.email}}});
-  presenceCh
-    .on('presence',{event:'sync'},()=>{
-      const state=presenceCh.presenceState();
-      onlineUsers=new Set(Object.keys(state));
-    
-    })
-    .on('presence',{event:'join'},({key})=>{onlineUsers.add(key);renderOnlineList();})
-    .on('presence',{event:'leave'},({key})=>{onlineUsers.delete(key);renderOnlineList();})
-    .subscribe(async(status)=>{
-      if(status==='SUBSCRIBED'){
-        await presenceCh.track({email:currentUser.email,name:currentEmp?.full_name||currentUser.email,online_at:new Date().toISOString()});
-      }
-    });
 }
 
 async function loadAll(){
@@ -6150,141 +6047,7 @@ function renderSchedule(){
   if(window.innerWidth<600) setTimeout(autoFitMobile,60);
 }
 
-// ── ONLINE LIST ──
-function renderOnlineList(){
-  const el=document.getElementById('online-list');
-  if(!el) return;
-  const isMgrView=isMgr||currentEmp?.role==='manager';
-  if(window._mgrType==='secondary'){el.style.display='none';return;}
-  if(!isMgrView||activeView!=='schedule'){el.style.display='none';return;}
-  el.style.display='block';
-
-  const isOpen=el._isOpen||false;
-
-  function fmtLastSeen(iso){
-    if(!iso) return '—';
-    const d=new Date(iso);
-    const now=new Date();
-    const diff=Math.floor((now-d)/60000);
-    if(diff<1) return 'עכשיו';
-    if(diff<60) return `לפני ${diff} דק׳`;
-    if(diff<1440) return `לפני ${Math.floor(diff/60)} שע׳`;
-    return d.toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  }
-
-  // מחוברים כרגע (פרט לאפרת ואודי)
-  const onlineEmps=employees.filter(e=>onlineUsers.has(e.email.toLowerCase())||onlineUsers.has(e.email));
-  const efratOnline=onlineUsers.has('efratn@kan.org.il')||onlineUsers.has('manager-secondary');
-
-  // תגיות מחוברים ליד הכותרת
-  let onlinePills='';
-  if(efratOnline){
-    onlinePills+=`<span style="display:inline-flex;align-items:center;gap:4px;background:#dcfce7;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700;color:#15803d">
-      <span style="width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 5px #10b98188;flex-shrink:0"></span>אפרת
-    </span>`;
-  }
-  onlineEmps.forEach(emp=>{
-    onlinePills+=`<span style="display:inline-flex;align-items:center;gap:4px;background:#dcfce7;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700;color:#15803d">
-      <span style="width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 5px #10b98188;flex-shrink:0"></span>${emp.full_name.split(' ')[0]}
-    </span>`;
-  });
-
-  let html=`
-  <div style="background:white;border-radius:14px;box-shadow:0 1px 8px rgba(0,0,0,0.07);overflow:hidden;margin-top:4px">
-    <div onclick="document.getElementById('online-list')._isOpen=!document.getElementById('online-list')._isOpen;renderOnlineList();"
-      style="display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;user-select:none;flex-wrap:wrap;">
-      <span style="font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap">👥 משתמשים</span>
-      <div style="display:flex;flex-wrap:wrap;gap:5px;flex:1">${onlinePills||'<span style="font-size:12px;color:#94a3b8">אף אחד לא מחובר</span>'}</div>
-      <span style="font-size:16px;color:#94a3b8;transition:transform 0.2s;display:inline-block;transform:rotate(${isOpen?'180':'0'}deg);flex-shrink:0">⌄</span>
-    </div>`;
-
-  if(isOpen){
-    // reload fresh data
-    sb.from('employees').select('id,full_name,email,department_id,last_seen,week_login_count,week_login_week').order('full_name').then(({data})=>{
-      if(data) data.forEach(fresh=>{
-        const emp=employees.find(e=>e.id===fresh.id);
-        if(emp){emp.last_seen=fresh.last_seen;emp.week_login_count=fresh.week_login_count;emp.week_login_week=fresh.week_login_week;}
-      });
-      // re-render after data loaded
-      if(el._isOpen) renderOnlineListTable(el, efratOnline, fmtLastSeen);
-    }).catch(()=>renderOnlineListTable(el, efratOnline, fmtLastSeen));
-    // show loading placeholder
-    el.innerHTML+='<div id="online-table-wrap" style="padding:0 16px 16px;border-top:1px solid #f1f5f9"><div style="color:#94a3b8;font-size:13px;padding:8px 0">טוען...</div></div>';
-  }
-
-  html+=`</div>`;
-  el.innerHTML=html;
-  if(isOpen) renderOnlineListTable(el, efratOnline, fmtLastSeen);
-}
-
-function renderOnlineListTable(el, efratOnline, fmtLastSeen){
-  const existing=el.querySelector('.online-table-wrap');
-  const tableWrap=document.createElement('div');
-  tableWrap.className='online-table-wrap';
-  tableWrap.style.cssText='padding:0 16px 16px;border-top:1px solid #f1f5f9';
-
-  // מיון: מחוברים כעת קודם, ואז לפי כניסה אחרונה - החדש למעלה, הישן/חסר נתונים בתחתית
-  const sortedEmps=[...employees].sort((a,b)=>{
-    const aOn=onlineUsers.has(a.email.toLowerCase())||onlineUsers.has(a.email);
-    const bOn=onlineUsers.has(b.email.toLowerCase())||onlineUsers.has(b.email);
-    if(aOn !== bOn) return bOn - aOn; // מחוברים תמיד למעלה
-    // אצל שניהם אותו סטטוס חיבור: מיון לפי last_seen
-    const aTime = a.last_seen ? new Date(a.last_seen).getTime() : 0;
-    const bTime = b.last_seen ? new Date(b.last_seen).getTime() : 0;
-    if(aTime !== bTime) return bTime - aTime; // החדש למעלה
-    // אם לשניהם אין נתונים - לפי שם א"ב
-    return (a.full_name||'').localeCompare(b.full_name||'','he');
-  });
-
-  let tHtml=`<table style="width:100%;border-collapse:collapse;font-size:13px">
-    <thead><tr style="border-bottom:1.5px solid #e2e8f0">
-      <th style="text-align:right;padding:8px 4px;font-weight:700;color:#64748b;font-size:11px">שם</th>
-      <th style="text-align:right;padding:8px 4px;font-weight:700;color:#64748b;font-size:11px">מחלקה</th>
-      <th style="text-align:right;padding:8px 4px;font-weight:700;color:#64748b;font-size:11px">כניסה אחרונה</th>
-      <th style="text-align:center;padding:8px 4px;font-weight:700;color:#64748b;font-size:11px">כניסות</th>
-      <th style="text-align:center;padding:8px 4px;font-weight:700;color:#64748b;font-size:11px">סטטוס</th>
-    </tr></thead><tbody>`;
-
-  // אפרת ראשונה
-  tHtml+=`<tr style="border-bottom:1px solid #f8fafc">
-    <td style="padding:8px 4px;font-weight:700;color:#0f172a">אפרת</td>
-    <td style="padding:8px 4px;color:#64748b">מנהלת</td>
-    <td style="padding:8px 4px;color:#64748b;font-size:12px">—</td>
-    <td style="padding:8px 4px;text-align:center;color:#94a3b8">—</td>
-    <td style="padding:8px 4px;text-align:center">
-      <span style="display:inline-flex;align-items:center;gap:4px;background:${efratOnline?'#dcfce7':'#fee2e2'};border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700;color:${efratOnline?'#15803d':'#dc2626'}">
-        <span style="width:6px;height:6px;border-radius:50%;background:${efratOnline?'#10b981':'#ef4444'}"></span>
-        ${efratOnline?'מחובר':'לא מחובר'}
-      </span>
-    </td>
-  </tr>`;
-
-  sortedEmps.forEach(emp=>{
-    const isOnline=onlineUsers.has(emp.email.toLowerCase())||onlineUsers.has(emp.email);
-    const dept=departments.find(d=>d.id===emp.department_id);
-    const lastSeen=fmtLastSeen(emp.last_seen);
-    // מונה הכניסות תקף רק לשבוע הנוכחי — אחרת 0 (לפני כן הוצג מספר משבוע קודם)
-    const loginCount=(emp.week_login_week===_loginWeekKey())?(emp.week_login_count||0):0;
-    const noData=!emp.last_seen;
-    tHtml+=`<tr style="border-bottom:1px solid #f8fafc">
-      <td style="padding:8px 4px;font-weight:700;color:#0f172a">${emp.full_name.split(' ')[0]}</td>
-      <td style="padding:8px 4px;color:#64748b;font-size:12px">${dept?.name||'—'}</td>
-      <td style="padding:8px 4px;color:${noData?'#cbd5e1':'#475569'};font-size:12px;white-space:nowrap">${lastSeen}</td>
-      <td style="padding:8px 4px;text-align:center;font-weight:700;font-size:13px;color:${noData?'#cbd5e1':loginCount>0?'#0f172a':'#94a3b8'}">${noData?'—':loginCount}</td>
-      <td style="padding:8px 4px;text-align:center">
-        <span style="display:inline-flex;align-items:center;gap:4px;background:${isOnline?'#dcfce7':'#fee2e2'};border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700;color:${isOnline?'#15803d':'#dc2626'}">
-          <span style="width:6px;height:6px;border-radius:50%;background:${isOnline?'#10b981':'#ef4444'}"></span>
-          ${isOnline?'מחובר':'לא מחובר'}
-        </span>
-      </td>
-    </tr>`;
-  });
-
-  tHtml+=`</tbody></table>`;
-  tableWrap.innerHTML=tHtml;
-  if(existing) existing.replaceWith(tableWrap);
-  else el.querySelector('div').appendChild(tableWrap);
-}
+function renderOnlineList(){ const el=document.getElementById('online-list'); if(el) el.style.display='none'; }
 
 // ── STATS ──
 let _highlightedEmp = null;
@@ -6787,7 +6550,6 @@ function renderSettings(){
           <div>
             <input value="${emp.full_name}" onblur="updateEmpName('${emp.id}',this.value)"
               style="border:1px solid #e2e8f0;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;width:140px;font-family:inherit;display:block;margin-bottom:2px" />
-            ${empBlockedTag(emp)}
             <div style="font-size:11px;color:#64748b">${emp.email}</div>
             <div style="font-size:10px;color:#94a3b8">${ROLE_HEB[emp.role]||'עובד'} · ${emp.position_percent}%</div>
           </div>
@@ -6804,7 +6566,6 @@ function renderSettings(){
           <input type="number" value="${emp.position_percent}" min="10" max="100"
             style="width:52px;padding:4px 6px;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;font-family:inherit"
             onchange="updatePos('${emp.id}',this.value)" />
-          ${empBlockBtn(emp)}
           <button class="btn-del" onclick="delEmp('${emp.id}')">מחק</button>
         </div></div>`).join('');
     });
@@ -6818,7 +6579,6 @@ function renderSettings(){
           <div>
             <input value="${emp.full_name}" onblur="updateEmpName('${emp.id}',this.value)"
               style="border:1px solid #e2e8f0;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;width:140px;font-family:inherit;display:block;margin-bottom:2px" />
-            ${empBlockedTag(emp)}
             <div style="font-size:11px;color:#64748b">${emp.email}</div>
           </div>
         </div>
@@ -6831,7 +6591,6 @@ function renderSettings(){
             <option value="employee" ${emp.role==='employee'?'selected':''}>עובד</option>
             <option value="team_lead" ${emp.role==='team_lead'?'selected':''}>ראש צוות</option>
           </select>
-          ${empBlockBtn(emp)}
           <button class="btn-del" onclick="delEmp('${emp.id}')">מחק</button>
         </div></div>`).join('');
     }
@@ -6979,28 +6738,11 @@ async function delEmp(id){
   }
 }
 
-// ── חסימת עובד מכניסה — משנה רק את הסטטוס. העובד נשאר בכל הרשימות, בסידור ובהיסטוריה ──
-// תגי חסימה וכפתורי חסימה הוסרו מרשימת העובדים בהגדרות — החסימה מנוהלת רק מתוך כפתור "📊 שימוש"
-function empBlockedTag(emp){ return ''; }
-function empBlockBtn(emp){ return ''; }
-async function setEmpBlocked(id,block){
-  if(!(isMgr && window._mgrType==='primary')){ showToast('רק המנהל הראשי יכול לחסום','error'); return; }
-  const emp=employees.find(e=>e.id===id); const name=emp?.full_name||'';
-  if(block && !confirm(`לחסום את ${name} מכניסה לאפליקציה?\n\nהעובד נשאר בסידור, ברשימות ובהיסטוריה — רק לא יוכל להיכנס.`)) return;
-  try{
-    const {error}=await sb.from('employees').update({status: block?'rejected':'approved'}).eq('id',id);
-    if(error) throw error;
-    await loadAll(); try{ renderSettings(); }catch(_){}
-    showToast(block?`🚫 ${name} חסום/ה לכניסה`:`✅ ${name} שוחרר/ה — יכול/ה להיכנס שוב`,'success');
-    const ov=document.getElementById('usage-ov'); if(ov && ov.style.display!=='none') openUsageReport();
-  }catch(e){ console.error('setEmpBlocked',e); showToast('שגיאה: '+(e.message||e),'error'); }
-}
-
 // ── יצירת משתמש ע"י מנהל (אודי / אפרת) ──
 async function createEmployeeAccount(){
   if(!isMgr){ showToast('אין הרשאה','error'); return; }
   const g=id=>(document.getElementById(id)?.value||'').trim();
-  const name=g('cu-name'), email=g('cu-email').toLowerCase(), phone=g('cu-phone'), pass=g('cu-pass');
+  const name=g('cu-name'), email=g('cu-email').toLowerCase(), pass=g('cu-pass');
   const deptId=g('cu-dept')||null, role=g('cu-role')||'employee';
   let pos=parseInt(g('cu-pos'),10); if(isNaN(pos)||pos<10) pos=100; if(pos>100) pos=100;
   const errEl=document.getElementById('cu-err'), btn=document.getElementById('cu-btn');
@@ -7024,15 +6766,10 @@ async function createEmployeeAccount(){
     }
     // 2) רשומת עובד — מאושרת
     const row={full_name:name,email,role,department_id:deptId,position_percent:pos,status:'approved'};
-    if(phone) row.phone=phone;
     const {data:ex}=await sb.from('employees').select('id').eq('email',email).maybeSingle();
     let res= ex?.id ? await sb.from('employees').update(row).eq('id',ex.id) : await sb.from('employees').insert(row);
-    if(res.error && phone && (res.error.message||'').includes('phone')){
-      delete row.phone;
-      res= ex?.id ? await sb.from('employees').update(row).eq('id',ex.id) : await sb.from('employees').insert(row);
-    }
     if(res.error) throw res.error;
-    ['cu-name','cu-email','cu-phone','cu-pass'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';});
+    ['cu-name','cu-email','cu-pass'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';});
     await loadAll(); renderSettings();
     showToast(`✅ ${name} נוצר/ה${accountNote}. כניסה עם ${email}`,'success');
   }catch(e){
@@ -7044,356 +6781,9 @@ async function createEmployeeAccount(){
 }
 
 
-// ═══ מעקב שימוש באפליקציה — כל מסך נרשם פעם אחת ביום לכל עובד (טבלה app_usage) ═══
-// מפתח שבוע לספירת כניסות — אותו חישוב בשמירה ובתצוגה
-function _loginWeekKey(){
-  const today=new Date(); today.setHours(0,0,0,0);
-  const weekSun=new Date(today); weekSun.setDate(today.getDate()-today.getDay());
-  return weekSun.toISOString().split('T')[0];
-}
-function _usageDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function logUsage(feature){
-  try{
-    if(!feature||window._isBlockedNow||!currentEmp||!currentEmp.email) return;
-    // מנהל ראשי (אודי): רק כניסות נרשמות. מנהלת משנית (אפרת) ועובדים: הכל.
-    if(isMgr && window._mgrType==='primary' && feature!=='login') return;
-    const email=String(currentEmp.email).toLowerCase(), day=_usageDay();
-    const dept=(departments||[]).find(d=>d.id===currentEmp.department_id);
-    // ספירת כניסות: כל כניסה נרשמת פעם בדקה (login@HH-MM)
-    if(feature==='login'){
-      const nn=new Date(), hf='login@'+nn.getHours()+'-'+nn.getMinutes(), hk='usage:'+day+':'+email+':'+hf;
-      try{ if(!localStorage.getItem(hk)){ sb.from('app_usage').upsert({day,email,name:currentEmp.full_name||'',dept:dept?.name||'',feature:hf},{onConflict:'day,email,feature',ignoreDuplicates:true}).then(({error})=>{ if(!error){ try{localStorage.setItem(hk,'1');}catch(_){} } }); } }catch(_){}
-    }
-    const key='usage:'+day+':'+email+':'+feature;
-    try{ if(localStorage.getItem(key)) return; }catch(_){}
-    sb.from('app_usage').upsert({day,email,name:currentEmp.full_name||'',dept:dept?.name||'',feature},{onConflict:'day,email,feature',ignoreDuplicates:true})
-      .then(({error})=>{ if(!error){ try{ localStorage.setItem(key,'1'); }catch(_){} } });
-  }catch(e){}
-}
-
-function _relWhen(iso){
-  if(!iso) return '';
-  const ms=Date.now()-new Date(iso).getTime();
-  if(ms<60000) return 'עכשיו';
-  if(ms<3600000) return `לפני ${Math.floor(ms/60000)} דק'`;
-  return _fmtWhen(iso);
-}
-function _fmtWhen(iso){
-  if(!iso) return '';
-  const d=new Date(iso); if(isNaN(d)) return '';
-  const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  const today=new Date(); today.setHours(0,0,0,0);
-  const day=new Date(d); day.setHours(0,0,0,0);
-  const diff=Math.round((today-day)/86400000);
-  return diff===0?'היום '+t : diff===1?'אתמול '+t : (d.getDate()+'/'+(d.getMonth()+1)+' '+t);
-}
-// ניסיון כניסה של עובד חסום — נרשם בכל ניסיון (שורה אחת לכל דקה)
-function logBlockedAttempt(){
-  try{
-    if(!currentEmp||!currentEmp.email) return;
-    const now=new Date();
-    const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    const dept=(departments||[]).find(d=>d.id===currentEmp.department_id);
-    sb.from('app_usage').upsert({day:_usageDay(now),email:String(currentEmp.email).toLowerCase(),name:currentEmp.full_name||'',dept:dept?.name||'',feature:'blocked@'+hm},{onConflict:'day,email,feature',ignoreDuplicates:true}).then(()=>{});
-  }catch(e){}
-}
-// טעינת ניסיונות כניסה של חסומים (30 יום) — לתגית ברשימת העובדים
-let _blkAtt={}, _blkAttAt=0, _blkAttLoading=false;
-async function loadBlockedAttempts(force){
-  if(_blkAttLoading) return; if(!force && Date.now()-_blkAttAt<60000) return;
-  _blkAttLoading=true;
-  try{
-    const from=new Date(); from.setDate(from.getDate()-29);
-    const {data,error}=await sb.from('app_usage').select('email,created_at,feature').like('feature','blocked@%').gte('day',_usageDay(from)).order('created_at',{ascending:false}).limit(2000);
-    if(!error){ const m={}; (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase();(m[e]=m[e]||[]).push(r.created_at);}); _blkAtt=m; _blkAttAt=Date.now(); }
-  }catch(e){}
-  _blkAttLoading=false;
-}
-
-const USAGE_F=[
-  {id:'login',n:'כניסה לאפליקציה',i:'🔑',c:'#64748b'},
-  {id:'schedule',n:'סידור',i:'📅',c:'#8b5cf6'},
-  {id:'vacation',n:'לוח חופשות',i:'🏖',c:'#10b981'},
-  {id:'loz',n:'לוז',i:'📋',c:'#f97316'},
-  {id:'contacts',n:'כניסה לאנשי קשר',i:'📞',c:'#06b6d4'},
-  {id:'contacts_try',n:'ניסיון לאנשי קשר (נעול)',i:'🔒',c:'#ef4444'},
-];
-const _UZ={per:7,dept:'all',sel:'vacation',sort:{k:'login',dir:-1},emp:[],days:30};
-async function openUsageReport(){
-  if(!(isMgr && window._mgrType==='primary')){ showToast('אין הרשאה','error'); return; }
-  let ov=document.getElementById('usage-ov');
-  if(!ov){
-    ov=document.createElement('div'); ov.id='usage-ov';
-    ov.innerHTML=`<style>
-      #usage-ov{position:fixed;inset:0;z-index:9995;background:#FFF8F2;overflow:auto;font-family:'Heebo',sans-serif;color:#1e293b;direction:rtl}
-      #usage-ov .uz-wrap{max-width:1100px;margin:0 auto;padding:16px}
-      #usage-ov .uz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-      #usage-ov h2{font-size:21px;margin:0}
-      #usage-ov .uz-close{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:7px 16px;font:700 13px inherit;cursor:pointer}
-      #usage-ov .uz-close:disabled{opacity:.6;cursor:default}
-      @keyframes uzspin{to{transform:rotate(360deg)}}
-      #usage-ov .uz-spin{display:inline-block;animation:uzspin .7s linear infinite}
-      #usage-ov .uz-sub{color:#64748b;font-size:13px;margin:2px 0 14px}
-      #usage-ov .uz-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-      #usage-ov .uz-seg{display:flex;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:3px}
-      #usage-ov .uz-seg button{border:none;background:none;padding:6px 14px;border-radius:999px;font:700 13px inherit;cursor:pointer;color:#64748b}
-      #usage-ov .uz-seg button.on{background:#F97316;color:#fff}
-      #usage-ov select{font:600 13px inherit;padding:7px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}
-      #usage-ov .uz-tabs{display:flex;gap:6px;overflow-x:auto;margin:2px 0 14px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
-      #usage-ov .uz-tabs button{flex:0 0 auto;padding:9px 15px;border:1px solid #e2e8f0;background:#fff;border-radius:999px;font:700 13px 'Heebo',sans-serif;color:#475569;cursor:pointer;white-space:nowrap}
-      #usage-ov .uz-tabs button.on{background:#1e293b;color:#fff;border-color:#1e293b}
-      #usage-ov .uz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
-      #usage-ov .uz-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;cursor:pointer}
-      #usage-ov .uz-kpi.on{border-color:#F97316;box-shadow:0 0 0 2px rgba(249,115,22,.15)}
-      #usage-ov .uz-kpi .t{font-size:13px;font-weight:700;color:#64748b}
-      #usage-ov .uz-kpi .n{font-size:28px;font-weight:800;margin-top:2px;line-height:1.1}
-      #usage-ov .uz-kpi .n small{font-size:13px;color:#64748b;font-weight:600}
-      #usage-ov .uz-kpi .p{font-size:12px;color:#64748b}
-      #usage-ov .uz-spark{display:flex;align-items:flex-end;gap:2px;height:34px;margin-top:8px}
-      #usage-ov .uz-spark i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
-      #usage-ov .uz-g2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
-      #usage-ov .uz-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px}
-      #usage-ov .uz-card h3{margin:0 0 10px;font-size:15px}
-      #usage-ov table{width:100%;border-collapse:collapse;font-size:13px}
-      #usage-ov th{font-size:12px;color:#64748b;font-weight:700;text-align:center;padding:6px 4px;border-bottom:1px solid #e2e8f0;cursor:pointer;white-space:nowrap}
-      #usage-ov th:first-child,#usage-ov td:first-child{text-align:right}
-      #usage-ov td{padding:6px 4px;border-bottom:1px solid #f1f5f9;text-align:center}
-      #usage-ov tr.r{cursor:pointer} #usage-ov tr.r:hover td{background:#fff7ed}
-      #usage-ov .who{display:flex;align-items:center;gap:8px}
-      #usage-ov .av{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;font-size:11px;display:grid;place-items:center;flex:0 0 auto}
-      #usage-ov .dn{font-size:11px;color:#64748b}
-      #usage-ov .cell{display:inline-block;min-width:30px;padding:3px 6px;border-radius:7px;font-weight:800;font-size:12px}
-      #usage-ov .zero{color:#cbd5e1}
-      #usage-ov .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fee2e2;color:#b91c1c}
-      #usage-ov .nm{font-size:13px;padding:5px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:6px}
-      #usage-ov .uz-dim{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:2}
-      #usage-ov .uz-dim.open{opacity:1;pointer-events:auto}
-      #usage-ov .uz-drawer{position:fixed;top:0;bottom:0;left:0;width:min(420px,94vw);background:#fff;box-shadow:8px 0 40px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:3;padding:18px;overflow:auto}
-      #usage-ov .uz-drawer.open{transform:none}
-      #usage-ov .uz-x{position:absolute;top:12px;left:12px;border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;cursor:pointer}
-      #usage-ov .uz-tl{display:grid;grid-template-columns:90px repeat(30,1fr);gap:2px;align-items:center;margin-top:12px;font-size:11px}
-      #usage-ov .uz-tl i{height:14px;border-radius:3px;background:#f1f5f9}
-      @media(max-width:820px){#usage-ov .uz-g2{grid-template-columns:1fr} #usage-ov .hm{display:none}}
-    </style>
-    <div class="uz-wrap">
-      <div class="uz-top"><h2>📊 שימוש באפליקציה</h2><div style="display:flex;gap:8px"><button class="uz-close" id="uz-refresh-btn" onclick="refreshUsage(this)" title="משיכת נתונים טריים מהשרת"><span id="uz-refresh-ic">↻</span> <span id="uz-refresh-tx">רענן</span></button><button class="uz-close" onclick="closeUsageReport()">✕ סגור</button></div></div>
-      <div class="uz-sub">כל מסך נספר פעם אחת ביום לכל עובד · מנהלים (כניסה בקוד) לא נספרים</div>
-      <div id="uz-body"><div style="padding:30px;text-align:center;color:#64748b">טוען נתונים...</div></div>
-    </div>
-    <div class="uz-dim" id="uz-dim" onclick="usageCloseDrawer()"></div>
-    <div class="uz-drawer" id="uz-drawer"></div>`;
-    document.body.appendChild(ov);
-  }
-  ov.style.display='block';
-  const body=document.getElementById('uz-body');
-  try{
-    const from=new Date(); from.setDate(from.getDate()-(_UZ.days-1));
-    // Supabase מחזיר עד 1000 שורות לבקשה — טוענים בעמודים
-    let data=[];
-    for(let off=0; off<50000; off+=1000){
-      const {data:chunk,error}=await sb.from('app_usage').select('day,email,feature,created_at').gte('day',_usageDay(from)).order('id',{ascending:true}).range(off,off+999);
-      if(error) throw error;
-      data=data.concat(chunk||[]);
-      if(!chunk||chunk.length<1000) break;
-    }
-    const today=new Date(); today.setHours(0,0,0,0);
-    const idx=ds=>{const [y,m,d]=ds.split('-').map(Number);return _UZ.days-1-Math.round((today-new Date(y,m-1,d))/86400000);};
-    const byEmail={}, times={}, blk={}, hits={};
-    (data||[]).forEach(r=>{const e=String(r.email||'').toLowerCase(); const f=String(r.feature||'');
-      if(f.startsWith('blocked@')){ (blk[e]=blk[e]||[]).push(r.created_at); return; }
-      if(f.startsWith('login@')){ const i=idx(r.day); if(i>=0&&i<_UZ.days){ (hits[e]=hits[e]||{}); hits[e][i]=(hits[e][i]||0)+1; } return; }
-      if(r.created_at){ const k=e+'|'+f+'|'+r.day; times[k]=r.created_at; }});
-    (data||[]).filter(r=>{const _f=String(r.feature||'');return !_f.startsWith('blocked@')&&!_f.startsWith('login@');}).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
-    const _isPrimMgr=e=>e.role==='manager'&&((e.mgr_type==='primary')||((e.email||'').toLowerCase()==='udib@kan.org.il'));
-    _UZ.emp=(employees||[]).filter(e=>e.email&&e.status!=='pending'&&!_isPrimMgr(e)).map(e=>{
-      const dept=(departments||[]).find(d=>d.id===e.department_id);
-      const u=byEmail[String(e.email).toLowerCase()]||{};
-      const days={};USAGE_F.forEach(f=>{days[f.id]=[...new Set(u[f.id]||[])].sort((a,b)=>a-b);});
-      // כניסה לאפליקציה = כל יום שהייתה בו פעילות כלשהי (גם אם האפליקציה נשארה פתוחה מאתמול)
-      days.login=[...new Set([].concat(...USAGE_F.map(f=>days[f.id])))].sort((a,b)=>a-b);
-      const em=String(e.email).toLowerCase(), tday={}, todayStr=_usageDay();
-      USAGE_F.forEach(f=>{ const t=times[em+'|'+f.id+'|'+todayStr]; if(t) tday[f.id]=t; });
-      const att=(blk[em]||[]).sort().reverse();
-      const _deptName = e.role==='manager' ? 'ניהול' : (dept?.name||'ללא מחלקה');
-      return {id:e.id,name:e.full_name||e.email,dept:_deptName,color:dept?.color||(e.role==='manager'?'#3b82f6':'#64748b'),days,tday,lastSeen:e.last_seen||null,blocked:e.status==='rejected',att,hitsByDay:hits[em]||{}};
-    });
-    _UZ.mgrLogins=(employees||[]).filter(e=>e.email&&_isPrimMgr(e)).map(e=>{
-      const em=String(e.email).toLowerCase();
-      const rows=(data||[]).filter(r=>String(r.email||'').toLowerCase()===em && r.feature==='login' && r.created_at)
-        .map(r=>r.created_at).sort((a,b)=>String(b).localeCompare(String(a)));
-      return {name:e.full_name||e.email, rows};
-    });
-    _UZ.hasData=(data||[]).length>0;
-    usageRender();
-  }catch(e){
-    console.error('usage report',e);
-    const missing=/app_usage|relation|does not exist|schema cache/i.test(e.message||'');
-    body.innerHTML=`<div class="uz-card" style="text-align:center;padding:30px">${missing?'⚠️ טבלת השימוש עדיין לא קיימת ב-Supabase.<br><span class="dn">צריך להריץ פעם אחת את פקודת ה-SQL של app_usage.</span>':'שגיאה בטעינה: '+(e.message||e)}</div>`;
-  }
-}
-async function refreshUsage(btn){
-  const ic=document.getElementById('uz-refresh-ic'), tx=document.getElementById('uz-refresh-tx');
-  if(btn) btn.disabled=true;
-  if(ic) ic.classList.add('uz-spin');
-  if(tx) tx.textContent='מרענן...';
-  const t0=Date.now();
-  try{ await openUsageReport(); }
-  finally{
-    const wait=Math.max(0,500-(Date.now()-t0));
-    setTimeout(()=>{
-      const ic2=document.getElementById('uz-refresh-ic'), tx2=document.getElementById('uz-refresh-tx'), b2=document.getElementById('uz-refresh-btn');
-      if(ic2) ic2.classList.remove('uz-spin');
-      if(tx2) tx2.textContent='רענן';
-      if(b2) b2.disabled=false;
-    },wait);
-  }
-}
-function closeUsageReport(){ const ov=document.getElementById('usage-ov'); if(ov) ov.style.display='none'; usageCloseDrawer(); }
-function usageRender(){
-  const Z=_UZ, F=USAGE_F, D=Z.days;
-  const inPer=d=>d>=D-Z.per;
-  const dl=d=>{const a=D-1-d;return a===0?'היום':a===1?'אתמול':`לפני ${a} ימים`;};
-  const cnt=(e,f)=>e.days[f].filter(inPer).length;
-  const hitsIn=(e)=>{let s=0;const hb=e.hitsByDay||{};for(const k in hb){if(+k>=D-Z.per)s+=hb[k];}return s;};
-  const last=(e,f)=>{const a=e.days[f];return a.length?a[a.length-1]:null;};
-  const E=Z.emp.filter(e=>!e.blocked&&(Z.dept==='all'||e.dept===Z.dept));
-  const depts=[...new Set(Z.emp.map(e=>e.dept))];
-  const PERS=[[1,'היום'],[7,'7 ימים'],[30,'30 יום']];
-  const tot=Math.max(E.length,1);
-  let h='';
-  const BA=Z.emp.filter(e=>e.att&&e.att.length&&(Z.dept==='all'||e.dept===Z.dept));
-  const _attRecent=BA.filter(e=>(e.att||[]).some(ts=>{const t=new Date(ts).getTime();return t&&(Date.now()-t)<48*3600*1000;}));
-  const attHtml = BA.length ? `<div class="uz-card" style="border-color:#fecaca;background:#fff5f5;margin-bottom:14px"><h3 style="color:#b91c1c">🚫 ניסיונות כניסה של מסורבי כניסה <span class="dn">(חסומים + לא מאושרים · 30 יום)</span></h3>
-    ${BA.sort((a,b)=>String(b.att[0]).localeCompare(String(a.att[0]))).map(e=>`<div class="nm" style="cursor:pointer" onclick="usageOpenDrawer('${e.id}')"><span><b>${e.name}</b> <span class="dn">· ${e.dept} · ${e.blocked?(e.lastSeen?'🚫 חסום':'⛔ לא מאושר'):'כבר לא חסום'}</span></span><span class="dn">אחרון: <b style="color:#b91c1c">${_fmtWhen(e.att[0])}</b> · ${e.att.length===1?'ניסיון אחד':e.att.length+' ניסיונות'}</span></div>`).join('')}</div>` : '';
-  // ── 🔒 חסימה לפי שם — מוגדר כאן, מוצג בתחתית הדוח ──
-  const nBlk=Z.emp.filter(e=>e.blocked).length;
-  const blkHtml = `<div class="uz-card" style="margin-bottom:14px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="_UZ.blkOpen=!_UZ.blkOpen;usageRender()">
-      <h3 style="margin:0">🔒 חסימת עובדים <span class="dn">(${nBlk} חסומים)</span></h3><span class="dn" style="font-size:16px">${Z.blkOpen?'▲':'▼'}</span></div>
-    ${Z.blkOpen?`<input id="uz-blk-q" placeholder="🔍 חפש שם..." value="${(Z.blkQ||'').replace(/"/g,'&quot;')}" oninput="_UZ.blkQ=this.value;usageBlkList()" style="width:100%;margin:10px 0 4px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font:500 14px 'Heebo',sans-serif">
-      <div id="uz-blk-list"></div>`:''}</div>`;
-  // התראת ניסיונות כניסה למעלה — רק אם יש חסום שניסה להיכנס ב-48 השעות האחרונות
-  if(_attRecent.length) h+=attHtml;
-  // ── לשוניות: בחירת מה לראות (מצמצם גלילה) ──
-  const TABS=[['stats','📊 סטטיסטיקה'],['recent','🕒 נכנסו לאחרונה'],['blocks','🔒 חסימות'+(nBlk?` (${nBlk})`:'')],['mgr','👑 מנהל']];
-  const _tab=Z.tab||'stats';
-  h+=`<div class="uz-tabs">${TABS.map(([v,l])=>`<button class="${v===_tab?'on':''}" onclick="_UZ.tab='${v}';usageRender()">${l}</button>`).join('')}</div>`;
-  // ── סינון מחלקה (רק בלשוניות סטטיסטיקה / נכנסו לאחרונה) ──
-  if(_tab==='stats'||_tab==='recent') h+=`<div class="uz-bar"><select onchange="_UZ.dept=this.value;usageRender()"><option value="all">כל המחלקות</option>${depts.map(d=>`<option ${d===Z.dept?'selected':''}>${d}</option>`).join('')}</select>
-    ${Z.hasData?'':'<span class="dn">עדיין אין נתונים — הם יתחילו להצטבר מהיום</span>'}</div>`;
-  // ── נכנסו לאחרונה (שמי) ──
-  if(_tab==='recent'){
-  const rv=Z.rv||'dept';
-  const lastTs=e=>{ if(e.lastSeen) return new Date(e.lastSeen).getTime(); const L=last(e,'login'); return L===null?0:(Date.now()-(D-1-L)*86400000-43200000); };
-  const todayIcons=e=>F.filter(f=>f.id!=='login'&&e.days[f.id].includes(D-1)).map(f=>`<span title="${f.n}">${f.i}</span>`).join(' ');
-  const rowR=(e,showDept)=>{
-    const t=lastTs(e);
-    const when=e.lastSeen?_relWhen(e.lastSeen):(t?dl(last(e,'login')):'—');
-    return `<div class="nm" style="cursor:pointer;align-items:center" onclick="usageOpenDrawer('${e.id}')"><span class="who"><span class="av" style="background:${e.color};width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><b>${e.name}</b>${showDept?` <span class="dn">· ${e.dept}</span>`:''} <span style="font-size:12px">${todayIcons(e)}</span></span><span class="dn" style="white-space:nowrap">${t?`<b style="color:#0f172a">${when}</b>`:'<span class="pill">אין כניסה</span>'}</span></div>`;
-  };
-  const blkRow=e=>`<div class="nm" style="opacity:.85;cursor:pointer" onclick="usageOpenDrawer('${e.id}')"><span class="who"><span class="av" style="background:#94a3b8;width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><span style="text-decoration:line-through">${e.name}</span></span><span class="dn" style="color:#b91c1c;font-weight:800;white-space:nowrap">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}${e.att&&e.att.length?` · ניסה ${_relWhen(e.att[0])}${e.att.length>1?` (${e.att.length})`:''}`:''}</span></div>`;
-  const pool=Z.emp.filter(e=>Z.dept==='all'||e.dept===Z.dept);
-  h+=`<div class="uz-card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <h3 style="margin:0">🕒 נכנסו לאחרונה</h3>
-      <div class="uz-seg"><button class="${rv==='dept'?'on':''}" onclick="_UZ.rv='dept';usageRender()">לפי מחלקה</button><button class="${rv==='time'?'on':''}" onclick="_UZ.rv='time';usageRender()">לפי זמן</button></div></div>`;
-  if(rv==='time'){
-    const evTs=e=>e.blocked?(e.att&&e.att.length?new Date(e.att[0]).getTime():0):lastTs(e);
-    const tl=pool.filter(e=>!e.blocked||(e.att&&e.att.length)).sort((a,b)=>evTs(b)-evTs(a));
-    h+=tl.map(e=>e.blocked
-      ? `<div class="nm" style="cursor:pointer;align-items:center;background:#fff5f5" onclick="usageOpenDrawer('${e.id}')"><span class="who"><span class="av" style="background:#94a3b8;width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><b>${e.name}</b> <span class="dn">· ${e.dept}</span> <span style="font-size:11px;font-weight:800;color:#b91c1c">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'} · ניסה להיכנס</span></span><span class="dn" style="white-space:nowrap"><b style="color:#b91c1c">${_relWhen(e.att[0])}</b></span></div>`
-      : rowR(e,true)).join('')||'<div class="dn">אין נתונים</div>';
-  } else {
-    [...new Set(pool.map(e=>e.dept))].sort((a,b)=>a.localeCompare(b,'he')).forEach(dn=>{
-      const act=pool.filter(e=>e.dept===dn&&!e.blocked).sort((a,b)=>lastTs(b)-lastTs(a));
-      const blk=pool.filter(e=>e.dept===dn&&e.blocked);
-      h+=`<div style="font-size:12px;font-weight:800;color:#64748b;background:#f8fafc;border-radius:6px;padding:4px 8px;margin:10px 0 2px">${dn} <span class="dn">(${act.length}${blk.length?` · ${blk.length} חסומים`:''})</span></div>`;
-      h+=act.map(e=>rowR(e,false)).join('');
-      if(blk.length) h+=`<div class="dn" style="margin:6px 0 0;font-weight:700;color:#b91c1c">חסום</div>`+blk.map(blkRow).join('');
-    });
-  }
-  h+=`</div>`;
-  }
-  // ── סטטיסטיקות מפורטות ──
-  if(_tab==='stats'){
-  h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><h3 style="margin:0;font-size:16px">📈 סטטיסטיקות מפורטות</h3>
-    <div class="uz-seg">${PERS.map(([v,l])=>`<button class="${v===Z.per?'on':''}" onclick="_UZ.per=${v};usageRender()">${l}</button>`).join('')}</div></div>`;
-  h+=`<div class="uz-kpis">${F.map(f=>{
-    const users=E.filter(e=>cnt(e,f.id)>0).length;
-    const entriesTot=f.id==='login'?E.reduce((a,e)=>a+hitsIn(e),0):null;
-    const ser=[...Array(14)].map((_,k)=>E.filter(e=>e.days[f.id].includes(D-14+k)).length);const mx=Math.max(1,...ser);
-    return `<div class="uz-kpi${Z.sel===f.id?' on':''}" onclick="_UZ.sel='${f.id}';usageRender()"><div class="t">${f.i} ${f.n}</div>
-      <div class="n">${users}<small> / ${E.length} עובדים</small></div><div class="p">${Math.round(users/tot*100)}% נכנסו ${Z.per===1?'היום':'ב-'+Z.per+' הימים האחרונים'}</div>${f.id==='login'?`<div class="p" style="color:#0f172a;font-weight:800">סה״כ ${entriesTot} כניסות</div>`:''}
-      <div class="uz-spark">${ser.map((v,k)=>`<i title="${dl(D-14+k)}: ${v}" style="height:${Math.max(6,v/mx*100)}%;background:${f.c};opacity:${k===13?1:.55}"></i>`).join('')}</div></div>`;}).join('')}</div>`;
-  const s=Z.sort;
-  const rows=[...E].sort((a,b)=>s.k==='name'?a.name.localeCompare(b.name,'he')*-s.dir:(((s.k==='login'?hitsIn(a):cnt(a,s.k))-(s.k==='login'?hitsIn(b):cnt(b,s.k)))*s.dir||a.name.localeCompare(b.name,'he')));
-  h+=`<div class="uz-g2"><div class="uz-card"><h3>מי משתמש במה <span class="dn">· 🔑 = מספר כניסות, השאר = ימים (${PERS.find(p=>p[0]===Z.per)[1]}) · לחץ על עובד לפירוט</span></h3><div style="overflow-x:auto"><table>
-    <tr><th onclick="usageSort('name')">עובד</th>${F.map(f=>`<th onclick="usageSort('${f.id}')">${f.i} <span class="hm">${f.n}</span>${s.k===f.id?(s.dir<0?' ▼':' ▲'):''}</th>`).join('')}<th class="hm">נראה לאחרונה</th></tr>
-    ${rows.map(e=>{const L=last(e,'login');return `<tr class="r" onclick="usageOpenDrawer('${e.id}')"><td><div class="who"><div class="av" style="background:${e.color}">${(e.name||'?')[0]}</div><div><div style="font-weight:700">${e.name}</div><div class="dn">${e.dept}</div></div></div></td>
-      ${F.map(f=>{const n=(f.id==='login'?hitsIn(e):cnt(e,f.id)),r=Math.min(n/Math.max(Z.per,1),1);return `<td>${n?`<span class="cell" style="background:${f.c}${Math.round(25+r*200).toString(16).padStart(2,'0')};color:${r>.5?'#fff':'#1e293b'}">${n}</span>`:'<span class="zero">—</span>'}</td>`;}).join('')}
-      <td class="dn hm">${L===null?'<span class="pill">אין נתונים</span>':(L>=D-2&&e.lastSeen&&_fmtWhen(e.lastSeen).match(/^(היום|אתמול)/)?_fmtWhen(e.lastSeen):dl(L))}</td></tr>`;}).join('')}
-    </table></div></div>`;
-  const f=F.find(x=>x.id===Z.sel), nv=E.filter(e=>cnt(e,Z.sel)===0);
-  h+=`<div class="uz-card"><h3>לא נכנסו ל${f.i} ${f.n} <span class="dn">(${nv.length})</span></h3>
-    ${nv.length?nv.map(e=>{const L=last(e,Z.sel);return `<div class="nm"><span>${e.name} <span class="dn">· ${e.dept}</span></span><span class="dn">${L===null?'אין כניסה ב-30 יום':'לאחרונה '+dl(L)}</span></div>`;}).join(''):'<div class="dn">כולם נכנסו 🎉</div>'}</div></div>`;
-  }
-  // ── לשונית חסימות: ניסיונות + חסימת עובדים ──
-  if(_tab==='blocks'){
-  if(BA.length && !_attRecent.length) h+=attHtml;
-  h+=blkHtml;
-  }
-  // 👑 כניסות המנהל — לשונית נפרדת
-  if(_tab==='mgr' && (!Z.mgrLogins || !Z.mgrLogins.length)) h+='<div class="uz-card"><div class="dn">אין נתוני כניסות מנהל ברשומה</div></div>';
-  if(_tab==='mgr' && Z.mgrLogins && Z.mgrLogins.length){
-    const _mtot=Z.mgrLogins.reduce((s,m)=>s+m.rows.length,0);
-    h+=`<div class="uz-card" style="margin-top:16px;border-color:#fed7aa;background:#fffaf4">
-      <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="_UZ.mgrOpen=!_UZ.mgrOpen;usageRender()">
-        <h3 style="margin:0;color:#c2410c">👑 כניסות המנהל <span class="dn">(${_mtot})</span></h3>
-        <span class="dn" style="font-size:16px">${Z.mgrOpen?'▲':'▼'}</span></div>`;
-    if(Z.mgrOpen){
-      Z.mgrLogins.forEach(m=>{
-        h += m.rows.length ? m.rows.slice(0,40).map(ts=>`<div class="nm"><span class="who"><span class="av" style="background:#f97316;width:24px;height:24px;font-size:10px">${(m.name||'?')[0]}</span><b>${m.name}</b></span><span class="dn">${_fmtWhen(ts)}</span></div>`).join('')
-          : `<div class="dn">${m.name}: אין כניסות ברשומה</div>`;
-      });
-    }
-    h+=`</div>`;
-  }
-  document.getElementById('uz-body').innerHTML=h;
-  if(Z.blkOpen && document.getElementById('uz-blk-list')) usageBlkList();
-}
-function usageBlkList(){
-  const el=document.getElementById('uz-blk-list'); if(!el) return;
-  const q=(_UZ.blkQ||'').trim();
-  const list=_UZ.emp.filter(e=>(_UZ.dept==='all'||e.dept===_UZ.dept)&&(!q||e.name.includes(q)||e.dept.includes(q)))
-    .sort((a,b)=>(b.blocked-a.blocked)||a.name.localeCompare(b.name,'he'));
-  el.innerHTML=list.map(e=>`<div class="nm" style="align-items:center${e.blocked?';background:#fff5f5':''}">
-      <span class="who"><span class="av" style="background:${e.blocked?'#94a3b8':e.color};width:24px;height:24px;font-size:10px">${(e.name||'?')[0]}</span><b>${e.name}</b> <span class="dn">· ${e.dept}</span>
-        ${e.blocked?`<span style="font-size:11px;font-weight:800;color:#b91c1c">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}</span>`:''}</span>
-      ${e.blocked
-        ?`<button onclick="setEmpBlocked('${e.id}',false)" style="border:1px solid #bbf7d0;background:#dcfce7;color:#166534;border-radius:8px;padding:5px 12px;font:700 12px 'Heebo',sans-serif;cursor:pointer;white-space:nowrap">✅ שחרר</button>`
-        :`<button onclick="setEmpBlocked('${e.id}',true)" style="border:1px solid #fecaca;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:5px 12px;font:700 12px 'Heebo',sans-serif;cursor:pointer;white-space:nowrap">🚫 חסום</button>`}
-    </div>`).join('')||'<div class="dn" style="padding:8px 0">לא נמצאו עובדים</div>';
-}
-function usageSort(k){ _UZ.sort={k,dir:_UZ.sort.k===k?-_UZ.sort.dir:-1}; usageRender(); }
-function usageOpenDrawer(id){
-  const e=_UZ.emp.find(x=>String(x.id)===String(id)); if(!e) return;
-  const D=_UZ.days, dl=d=>{const a=D-1-d;return a===0?'היום':a===1?'אתמול':`לפני ${a} ימים`;};
-  const dr=document.getElementById('uz-drawer');
-  dr.innerHTML=`<button class="uz-x" onclick="usageCloseDrawer()">✕</button>
-    <div class="who" style="margin-top:4px"><div class="av" style="background:${e.color};width:40px;height:40px;font-size:15px">${(e.name||'?')[0]}</div><div><div style="font-weight:800;font-size:18px">${e.name}</div><div class="dn">${e.dept}${e.blocked?` · <b style="color:#b91c1c">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}</b>`:''}</div></div></div>
-    ${e.att&&e.att.length?`<div style="margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:10px 12px"><div style="font-weight:800;color:#b91c1c;font-size:14px">🚫 ${e.att.length===1?'ניסיון כניסה אחד':e.att.length+' ניסיונות כניסה'} שנדחו <span class="dn">(30 יום)</span></div><div style="font-size:12px;color:#7f1d1d;line-height:1.9;margin-top:4px">${e.att.slice(0,20).map(_fmtWhen).join(' · ')}${e.att.length>20?` · ועוד ${e.att.length-20}`:''}</div></div>`:''}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${L===null?'אין כניסה':'לאחרונה: '+(L===D-1&&e.tday&&e.tday[f.id]?_fmtWhen(e.tday[f.id]):dl(L))}</div></div>`;}).join('')}</div>
-
-    <div style="font-weight:700;margin-top:16px;font-size:14px">30 הימים האחרונים</div>
-    <div class="uz-tl">${USAGE_F.map(f=>`<b>${f.i} ${f.n}</b>${[...Array(D)].map((_,d)=>`<i title="${dl(d)}" style="${e.days[f.id].includes(d)?'background:'+f.c:''}"></i>`).join('')}`).join('')}</div>
-    <div class="dn" style="display:flex;justify-content:space-between;margin-top:4px;padding-right:92px"><span>לפני 30 יום</span><span>היום</span></div>`;
-  dr.classList.add('open'); document.getElementById('uz-dim').classList.add('open');
-}
-function usageCloseDrawer(){ const d=document.getElementById('uz-drawer'); if(d) d.classList.remove('open'); const m=document.getElementById('uz-dim'); if(m) m.classList.remove('open'); }
-
 // ── NAV ──
 function showView(v,e){
   activeView=v;openDropdown=null;
-  try{ logUsage({schedule:'schedule',vacation:'vacation',loz:'loz'}[v]); }catch(_){}
   if(window.RainBG) window.RainBG.stop();   // גשם רץ רק ב-Hub/כניסה, לא בתצוגות
   ['schedule','stats','settings','vacation','loz'].forEach(x=>{const el=document.getElementById('view-'+x);if(el)el.style.display=x===v?(x==='vacation'?'flex':'block'):'none';});
   // Toggle body class so mobile flex-fill rules apply only when vacation is visible
@@ -8446,7 +7836,7 @@ function showEvt(req){
   const sm={pending:['⏳','ממתין','pending'],approved:['✅','אושרה','approved'],rejected:['❌','נדחתה','rejected']};
   const[si,sl,sc]=sm[req.status]||sm.pending;
   const rm={recommended:'👍 ממולץ לאישור',not_recommended:'👎 לא מומלץ'};
-  document.getElementById('event-modal-content').innerHTML=`<div style="display:grid;gap:11px;font-size:15px"><div style="display:flex;justify-content:space-between"><strong>👤 שם:</strong><span>${req.name}</span></div><div style="display:flex;justify-content:space-between"><strong>🏢 מחלקה:</strong><span>${req.dept}</span></div><div style="display:flex;justify-content:space-between"><strong>📅 תאריכים:</strong><span>${fmt(req.start)} — ${fmt(req.end)}</span></div><div><strong>📝 סיבה:</strong><p style="margin-top:5px;background:var(--bg);padding:9px;border-radius:7px;font-size:14px">${req.reason}</p></div><div style="display:flex;justify-content:space-between;align-items:center"><strong>📊 סטטוס:</strong><span class="status-badge ${sc}">${si} ${sl}</span></div>${req.recommendation?`<div style="display:flex;justify-content:space-between"><strong>💬 המלצה:</strong><span>${rm[req.recommendation]}</span></div>`:''}</div>`;
+  document.getElementById('event-modal-content').innerHTML=`<div style="display:grid;gap:11px;font-size:15px"><div style="display:flex;justify-content:space-between"><strong>👤 שם:</strong><span>${approvalEsc(req.name)}</span></div><div style="display:flex;justify-content:space-between"><strong>🏢 מחלקה:</strong><span>${req.dept}</span></div><div style="display:flex;justify-content:space-between"><strong>📅 תאריכים:</strong><span>${fmt(req.start)} — ${fmt(req.end)}</span></div><div><strong>📝 סיבה:</strong><p style="margin-top:5px;background:var(--bg);padding:9px;border-radius:7px;font-size:14px">${approvalEsc(req.reason)}</p></div><div style="display:flex;justify-content:space-between;align-items:center"><strong>📊 סטטוס:</strong><span class="status-badge ${sc}">${si} ${sl}</span></div>${req.recommendation?`<div style="display:flex;justify-content:space-between"><strong>💬 המלצה:</strong><span>${rm[req.recommendation]}</span></div>`:''}</div>`;
   try{ document.getElementById('event-modal-content').insertAdjacentHTML('beforeend', vacEvtActions(req)); }catch(e){ console.warn('vacEvtActions',e); }
   document.getElementById('event-modal').classList.add('open');
 }
@@ -9188,7 +8578,7 @@ function showVacAlertItem(myId, isRep, isManager){
 
   document.getElementById('vac-alert-title').textContent=isManager?'בקשת חופשה חדשה':'בקשת חופשה — המלצה נדרשת';
   document.getElementById('vac-alert-body').innerHTML=`
-    <div>👤 <strong>${req.name}</strong></div>
+    <div>👤 <strong>${approvalEsc(req.name)}</strong></div>
     <div>🏢 ${req.dept}</div>
     <div>📅 ${fmt(req.start)} — ${fmt(req.end)}</div>
     <div>📝 ${req.reason||'—'}</div>`;
@@ -9329,7 +8719,7 @@ function showVacStatusAlert(req){
   if(bodyEl){
     bodyEl.innerHTML = `
       <div>📅 ${fmt(req.start_date)} — ${fmt(req.end_date)}</div>
-      ${req.reason ? `<div>📝 ${req.reason}</div>` : ''}
+      ${req.reason ? `<div>📝 ${approvalEsc(req.reason)}</div>` : ''}
       ${req.admin_note ? `<div style="margin-top:8px;padding:8px 10px;background:#f1f5f9;border-radius:8px;color:#334155"><strong>הערת מנהל:</strong> ${req.admin_note}</div>` : ''}
     `;
   }
@@ -9435,10 +8825,10 @@ async function openNotifDetail(notifId){
   document.getElementById('event-modal-content').innerHTML=`
     <div style="display:grid;gap:11px;font-size:15px">
       <div style="background:var(--orange-pale);border-radius:9px;padding:10px 14px;font-size:14px;font-weight:600;color:var(--dark)">${n.text}</div>
-      <div style="display:flex;justify-content:space-between"><strong>👤 שם:</strong><span>${req.name}</span></div>
+      <div style="display:flex;justify-content:space-between"><strong>👤 שם:</strong><span>${approvalEsc(req.name)}</span></div>
       <div style="display:flex;justify-content:space-between"><strong>🏢 מחלקה:</strong><span>${req.dept}</span></div>
       <div style="display:flex;justify-content:space-between"><strong>📅 תאריכים:</strong><span>${fmt(req.start)} — ${fmt(req.end)}</span></div>
-      <div><strong>📝 סיבה:</strong><p style="margin-top:5px;background:var(--bg);padding:9px;border-radius:7px;font-size:14px">${req.reason}</p></div>
+      <div><strong>📝 סיבה:</strong><p style="margin-top:5px;background:var(--bg);padding:9px;border-radius:7px;font-size:14px">${approvalEsc(req.reason)}</p></div>
       <div style="display:flex;justify-content:space-between;align-items:center"><strong>📊 סטטוס:</strong><span class="status-badge ${sc}">${si} ${sl}</span></div>
       ${req.recommendation?`<div style="display:flex;justify-content:space-between"><strong>💬 המלצה:</strong><span>${rm[req.recommendation]||req.recommendation}</span></div>`:''}
       ${navBtn}
@@ -9460,7 +8850,7 @@ function showToast(msg,type=''){
   const c=document.getElementById('toast-container'),t=document.createElement('div');
   t.className=`toast ${type}`;
   const ic={success:'✅',error:'❌','':'🎬'};
-  t.innerHTML=`<span class="toast-icon">${ic[type]||'🎬'}</span><span class="toast-msg">${msg}</span>`;
+  t.innerHTML=`<span class="toast-icon">${ic[type]||'🎬'}</span><span class="toast-msg">${approvalEsc(msg)}</span>`;
   c.appendChild(t);
   setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(70px)';t.style.transition='0.4s';setTimeout(()=>t.remove(),400);},3200);
 }
@@ -10391,11 +9781,6 @@ function showHub(){
   // ודא שמסכים אחרים מוסתרים (מונע רקע בהיר/כפילות מעל ה-Hub)
   var _auth=document.getElementById('auth-screen'); if(_auth) _auth.style.display='none';
   var _lg=document.getElementById('logo-splash'); if(_lg) _lg.style.display='none';
-  // show contact btn — all users can view, managers can edit
-  const contactBtn=document.getElementById('hub-contact-btn');
-  const contactSoon=document.getElementById('hub-contact-soon');
-  if(contactBtn) contactBtn.style.display='flex';
-  if(contactSoon) contactSoon.style.display='none';
   const exitBtn=document.getElementById('hub-exit-btn');
   if(exitBtn) exitBtn.classList.add('show');
   hubInitStars();
@@ -10479,7 +9864,6 @@ function hubStartSnake(){
   var S={x:210,y:210,r:52,c:'#00d5ff'};
   var planets=[
     {x:210, y:60,  r:42, c:'#E8550A'},  // לו"ז (מעל)
-    {x:328, y:340, r:45, c:'#ff4466'},  // דף קשר (ימין-תחתון)
     {x:92,  y:340, r:49, c:'#cc44ff'}   // חופשות (שמאל-תחתון)
   ];
   function ang(p){ return Math.atan2(p.y-S.y, p.x-S.x); }
@@ -10622,7 +10006,6 @@ function hubGoZoom(e, dest, col){
     if(auth){auth.style.display='flex';setTimeout(initAuthScreen,200);}
     return;
   }
-  if(dest==='contact' && false){ /* כולם יכולים לצפות בדף קשר */ }
 
   const btn=e.currentTarget;
   const rect=btn.getBoundingClientRect();
@@ -10632,7 +10015,6 @@ function hubGoZoom(e, dest, col){
     'schedule':'radial-gradient(circle at 38% 32%,#1a3a60,#061228)',
     'vacation':'radial-gradient(circle at 38% 32%,#2d1450,#0a0420)',
     'loz':'radial-gradient(circle at 38% 32%,#3d1a08,#0e0502)',
-    'contact':'radial-gradient(circle at 38% 32%,#3a0e1a,#0e0408)',
   };
   const bg=bgMap[dest]||'#030510';
 
@@ -10669,9 +10051,7 @@ function hubGoZoom(e, dest, col){
     document.getElementById('hub-screen').classList.remove('active');
     if(window.RainBG) window.RainBG.stop();   // עצירת הגשם — רץ רק ב-Hub/כניסה
 
-    if(dest==='contact'){
-      showContactView();
-    } else {
+    {
       document.getElementById('app').style.display='block';
       if(dest==='vacation') showView('vacation');
       else if(dest==='loz') showView('loz');
@@ -10684,7 +10064,7 @@ function hubGoZoom(e, dest, col){
       m.style.opacity='0';
       // add appear animation to main content
       const app=document.getElementById('app');
-      if(app && dest!=='contact'){
+      if(app){
         app.classList.add('morph-appear');
         setTimeout(()=>app.classList.remove('morph-appear'),500);
       }
@@ -11605,341 +10985,6 @@ function changeWeekNoAnim(d){
   loadWeekData().then(()=>{renderDeptTabs();renderSchedule();if(activeView==='stats')renderStats();});
 }
 
-// ── CONTACT VIEW ──
-function showContactView(){
-  try{ logUsage('contacts'); }catch(_){}
-  let el=document.getElementById('contact-view');
-  if(!el){
-    el=document.createElement('div');
-    el.id='contact-view';
-    el.style.cssText='position:fixed;inset:0;z-index:9980;background:#000;font-family:"Segoe UI",sans-serif;direction:rtl;display:flex;flex-direction:column;overflow:hidden;';
-    document.body.appendChild(el);
-  }
-  el.style.display='flex';
-  renderContactView(el);
-}
-
-async function renderContactView(el){
-  el.innerHTML=`
-    <div style="padding:10px 16px;border-bottom:1px solid #111;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;background:#000">
-      <button onclick="closeContactView()" style="color:#ff2244;border:1.5px solid #ff2244;border-radius:20px;padding:7px 18px;font-size:12px;font-weight:900;letter-spacing:1px;font-family:inherit;animation:redpulse 1.4s ease-in-out infinite;background:none;cursor:pointer;">חזרה →</button>
-      <span style="font-size:10px;color:#2a2a2a">החלק או לחץ חצים</span>
-    </div>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;" id="cv-swipe">
-      <button id="cv-arr-r" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:50;width:36px;height:36px;border-radius:50%;border:1px solid #333;background:rgba(0,0,0,0.85);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-family:inherit;">‹</button>
-      <div id="cv-scene" style="position:relative;"></div>
-      <button id="cv-arr-l" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:50;width:36px;height:36px;border-radius:50%;border:1px solid #333;background:rgba(0,0,0,0.85);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#555;font-family:inherit;">›</button>
-    </div>
-    <div style="display:flex;gap:8px;justify-content:center;padding:10px;flex-shrink:0;background:#000" id="cv-dots"></div>
-    <div id="cv-popup-bg" style="position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.28s;">
-      <div id="cv-popup-sheet" style="width:100%;max-width:440px;border-radius:28px 28px 0 0;background:#050505;padding:0 0 50px;transform:translateY(100%);transition:transform 0.36s cubic-bezier(0.4,0,0.2,1);height:92vh;overflow-y:auto;border-top:2px solid #fff;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px 0;position:sticky;top:0;background:#050505;z-index:10;border-bottom:1px solid #111;margin-bottom:4px;">
-          <button id="cv-pop-back" onclick="cvClosePopup()"
-            style="color:#ff2244;border:1.5px solid #ff2244;border-radius:20px;padding:6px 16px;
-                   font-size:12px;font-weight:900;letter-spacing:1px;font-family:inherit;
-                   background:none;cursor:pointer;animation:redpulse 1.4s ease-in-out infinite;">חזרה ←</button>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span id="cv-pop-icon" style="font-size:22px"></span>
-            <span id="cv-pop-name" style="font-size:17px;font-weight:900;letter-spacing:2px;"></span>
-          </div>
-          <div id="cv-pill" style="width:30px;height:4px;border-radius:2px;opacity:0.3;"></div>
-        </div>
-        <div style="padding:14px 18px 0;" id="cv-pop-contacts"></div>
-      </div>
-    </div>`;
-
-  if(!departments.length||!employees.length){
-    try{ await loadAll(); }catch(e){ console.warn(e); }
-  }
-
-  const deptGroups=departments.map(d=>{
-    const mem=employees.filter(e=>e.department_id===d.id).map(e=>({
-      id:e.id, name:e.full_name, phone:e.phone||'', lead:e.role==='team_lead'
-    }));
-    return{id:d.id,name:d.name,color:d.color||'#00d4ff',icon:getDeptIcon(d.name),members:mem};
-  }).filter(g=>g.members.length>0);
-
-  if(!deptGroups.length){
-    document.getElementById('cv-scene').innerHTML='<div style="color:#555;padding:40px;text-align:center">אין עובדים</div>';
-    return;
-  }
-
-  const N=deptGroups.length;
-  let cur=0, cvBusy=false, floatRaf=null;
-  const CW=Math.min(window.innerWidth-100,300);
-  const CH=Math.round(CW*1.3);
-
-  function cvRgb(h){try{return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)].join(',');}catch(e){return'100,180,255';}}
-  function cvFmt(p){return p?p.replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3'):'';}
-
-  function cvSparkSVG(color,uid){
-    return`<svg style="position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);pointer-events:none;overflow:visible;" viewBox="-3 -3 244 316" fill="none">
-      <defs><filter id="gfx${uid}"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <rect x="0" y="0" width="238" height="310" rx="26" stroke="${color}" stroke-width="1.5" stroke-opacity="0.45"/>
-      <rect x="0" y="0" width="238" height="310" rx="26" stroke="white" stroke-width="4"
-        stroke-dasharray="90 1100" stroke-dashoffset="0" stroke-opacity="0.95"
-        filter="url(#gfx${uid})" style="animation:spark 5s linear infinite"/>
-    </svg>`;
-  }
-
-  function cvGetPos(off){
-    const a=Math.abs(off),s=Math.sign(off)||1;
-    if(a===0)return{tx:0,ty:0,rot:0,sc:1,z:30};
-    if(a===1)return{tx:s*-26,ty:-18,rot:s*-5,sc:0.91,z:20};
-    if(a===2)return{tx:s*-46,ty:-34,rot:s*-9,sc:0.83,z:10};
-    if(a===3)return{tx:s*-62,ty:-48,rot:s*-13,sc:0.75,z:5};
-    return null;
-  }
-
-  function cvBuild(){
-    if(floatRaf){cancelAnimationFrame(floatRaf);floatRaf=null;}
-    const scene=document.getElementById('cv-scene');
-    if(!scene)return;
-    scene.style.cssText=`position:relative;width:${CW}px;height:${CH}px;`;
-    scene.innerHTML='';
-
-    const order=[];
-    for(let i=0;i<N;i++){
-      let off=i-cur;
-      if(off>N/2)off-=N;
-      if(off<-N/2)off+=N;
-      order.push({i,off});
-    }
-    order.sort((a,b)=>Math.abs(b.off)-Math.abs(a.off));
-
-    order.forEach(({i,off})=>{
-      const p=cvGetPos(off); if(!p)return;
-      const d=deptGroups[i];
-      const isFront=(off===0);
-      const absOff=Math.abs(off);
-
-      const card=document.createElement('div');
-      card.style.cssText=`
-        position:absolute;width:${CW}px;height:${CH}px;left:0;top:0;
-        border-radius:26px;background:#060606;cursor:pointer;
-        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-        transform:translate(${p.tx}px,${p.ty}px) rotate(${p.rot}deg) scale(${p.sc});
-        z-index:${p.z};
-        border:${isFront?'1.5px':absOff===1?'1.5px':'1px'} solid ${isFront?d.color:absOff===1?d.color+'cc':d.color+'88'};
-        box-shadow:${isFront
-          ?`0 0 28px ${d.color}55,0 0 60px ${d.color}18,0 20px 50px rgba(0,0,0,0.95)`
-          :absOff===1
-            ?`0 0 20px ${d.color}77,0 0 40px ${d.color}33,0 12px 30px rgba(0,0,0,0.85)`
-            :`0 0 12px ${d.color}55,0 0 24px ${d.color}22`};`;
-
-      if(isFront){
-        card.innerHTML=`
-          ${cvSparkSVG(d.color,'f'+i)}
-          <div style="font-size:${Math.round(CW*.18)}px;pointer-events:none;position:relative;z-index:2">${d.icon}</div>
-          <div style="font-size:${Math.round(CW*.085)}px;font-weight:900;letter-spacing:2px;color:${d.color};text-shadow:0 0 16px ${d.color};pointer-events:none;position:relative;z-index:2">${d.name}</div>
-          <div style="font-size:${Math.round(CW*.042)}px;color:#555;pointer-events:none;position:relative;z-index:2">${d.members.length} אנשי קשר</div>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:0 16px;pointer-events:none;position:relative;z-index:2">
-            ${d.members.map(m=>`<span style="font-size:${Math.round(CW*.038)}px;font-weight:700;padding:2px 8px;border-radius:16px;border:1px solid ${d.color}44;color:${d.color};background:rgba(${cvRgb(d.color)},.1)">${m.name.split(' ')[0]}</span>`).join('')}
-          </div>
-          <div style="font-size:${Math.round(CW*.036)}px;color:#2a2a2a;pointer-events:none;position:relative;z-index:2">לחץ לפתיחה</div>`;
-
-        // click opens popup
-        card.addEventListener('click', ()=>cvOpenPopup(i));
-
-        // float
-        let t=0,raf;
-        const px=p.tx,py=p.ty,pr=p.rot,ps=p.sc;
-        function tick(){t+=0.016;card.style.transform=`translate(${px}px,${py+Math.sin(t*.8)*8}px) rotate(${pr}deg) scale(${ps})`;raf=requestAnimationFrame(tick);}
-        floatRaf=raf=requestAnimationFrame(tick);
-        card._stop=()=>cancelAnimationFrame(raf);
-
-      } else {
-        card.innerHTML=`
-          <div style="font-size:${Math.round(CW*.13)}px;position:relative;z-index:2">${d.icon}</div>
-          <div style="font-size:${Math.round(CW*.06)}px;font-weight:900;color:${d.color};letter-spacing:2px;position:relative;z-index:2;text-shadow:0 0 10px ${d.color}88">${d.name}</div>
-          <div style="font-size:${Math.round(CW*.04)}px;color:${d.color}77;position:relative;z-index:2">${d.members.length} אנשי קשר</div>`;
-        card.addEventListener('click', ()=>{
-          const dir=off>0?1:-1;
-          cvGo((cur+dir+N)%N);
-        });
-      }
-      scene.appendChild(card);
-    });
-
-    // arrows + dots
-    const c=deptGroups[cur].color;
-    const rr=document.getElementById('cv-arr-r');
-    const ll=document.getElementById('cv-arr-l');
-    if(rr){rr.style.borderColor=c+'55';rr.style.color=c;rr.style.boxShadow=`0 0 8px ${c}33`;}
-    if(ll){ll.style.borderColor=c+'55';ll.style.color=c;ll.style.boxShadow=`0 0 8px ${c}33`;}
-    const dots=document.getElementById('cv-dots');
-    if(dots)dots.innerHTML=deptGroups.map((_,i)=>`<div style="height:4px;border-radius:2px;transition:all .3s;width:${i===cur?26:7}px;background:${i===cur?deptGroups[cur].color:'#1a1a1a'};${i===cur?'box-shadow:0 0 8px '+deptGroups[cur].color:''}"></div>`).join('');
-  }
-
-  function cvGo(idx){
-    if(cvBusy||idx===cur)return;
-    cvBusy=true;cur=(idx+N)%N;cvBuild();
-    setTimeout(()=>{cvBusy=false;},450);
-  }
-
-  function cvOpenPopup(idx){
-    const d=deptGroups[idx];
-    const sheet=document.getElementById('cv-popup-sheet');
-    const bg=document.getElementById('cv-popup-bg');
-    if(!sheet||!bg)return;
-    sheet.style.borderColor=d.color;
-    sheet.style.boxShadow=`0 -20px 60px ${d.color}33`;
-    const pill=document.getElementById('cv-pill');
-    if(pill){pill.style.background=d.color;pill.style.opacity='1';}
-    const backBtn=document.getElementById('cv-pop-back');
-    if(backBtn) backBtn.style.color=d.color;
-    document.getElementById('cv-pop-icon').textContent=d.icon;
-    const nm=document.getElementById('cv-pop-name');
-    nm.textContent=d.name;nm.style.color=d.color;nm.style.textShadow=`0 0 12px ${d.color}88`;
-
-    // build contacts list
-    const cont=document.getElementById('cv-pop-contacts');
-    cont.innerHTML='';
-    d.members.forEach(m=>{
-      const row=document.createElement('div');
-      row.style.cssText=`display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;margin-bottom:10px;border:1px solid ${d.color+'33'};background:#080808;`;
-
-      const info=document.createElement('div');
-      info.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;';
-
-      const nameEl=document.createElement('div');
-      nameEl.style.cssText='font-size:18px;font-weight:900;color:#fff;';
-      nameEl.textContent=m.name;
-      info.appendChild(nameEl);
-
-      if(isMgr){
-        const inp=document.createElement('input');
-        inp.type='tel';
-        inp.value=m.phone||'';
-        inp.placeholder='050-000-0000';
-        inp.dir='ltr';
-        inp.style.cssText=`font-size:17px;font-weight:700;color:${d.color};background:transparent;border:none;border-bottom:2px solid ${d.color}55;outline:none;width:100%;font-family:inherit;padding:4px 0;cursor:text;`;
-        inp.addEventListener('focus',()=>inp.style.borderBottomColor=d.color);
-        inp.addEventListener('blur',()=>{
-          inp.style.borderBottomColor=d.color+'55';
-          saveContactPhone(m.id, inp.value);
-          // update call button live
-          const callBtn=row.querySelector('.cv-call-btn');
-          if(callBtn){
-            const p=inp.value.replace(/[-\s]/g,'');
-            if(p){callBtn.href='tel:'+p;callBtn.style.opacity='1';callBtn.style.pointerEvents='all';}
-            else{callBtn.href='#';callBtn.style.opacity='0.25';callBtn.style.pointerEvents='none';}
-          }
-        });
-        // autosave every 3 seconds while typing
-        let autoSaveTimer=null;
-        inp.addEventListener('input',()=>{
-          clearTimeout(autoSaveTimer);
-          autoSaveTimer=setTimeout(()=>{
-            saveContactPhone(m.id, inp.value);
-            // update call button
-            const callBtn=row.querySelector('.cv-call-btn');
-            if(callBtn){
-              const p=inp.value.replace(/[-\s]/g,'');
-              if(p){callBtn.href='tel:'+p;callBtn.style.opacity='1';callBtn.style.pointerEvents='all';}
-              else{callBtn.href='#';callBtn.style.opacity='0.25';callBtn.style.pointerEvents='none';}
-            }
-          },2000);
-        });
-        info.appendChild(inp);
-      } else {
-        const ph=document.createElement('div');
-        ph.style.cssText=`font-size:17px;font-weight:700;color:${d.color};direction:ltr;`;
-        ph.textContent=cvFmt(m.phone)||'—';
-        info.appendChild(ph);
-      }
-
-      row.appendChild(info);
-
-      // call button — always show, dimmed if no phone
-      const phone=m.phone?m.phone.replace(/[-\s]/g,''):'';
-      const callA=document.createElement('a');
-      callA.className='cv-call-btn';
-      callA.href=phone?'tel:'+phone:'#';
-      callA.style.cssText=`width:50px;height:50px;border-radius:50%;border:2px solid ${d.color};display:flex;align-items:center;justify-content:center;font-size:24px;background:#000;text-decoration:none;box-shadow:0 0 14px ${d.color}44;flex-shrink:0;opacity:${phone?'1':'0.25'};pointer-events:${phone?'all':'none'};transition:opacity 0.2s;`;
-      callA.textContent='📞';
-      row.appendChild(callA);
-      cont.appendChild(row);
-    });
-
-    bg.style.opacity='1';bg.style.pointerEvents='all';
-    sheet.style.transform='translateY(0)';
-  }
-
-  function cvClosePopup(){
-    const sheet=document.getElementById('cv-popup-sheet');
-    const bg=document.getElementById('cv-popup-bg');
-    if(!sheet||!bg) return;
-    sheet.style.transform='translateY(100%)';
-    bg.style.opacity='0';bg.style.pointerEvents='none';
-  }
-  window.cvClosePopup=cvClosePopup;
-
-  // close popup on bg click
-  document.getElementById('cv-popup-bg').addEventListener('click',e=>{
-    if(e.target.id==='cv-popup-bg') cvClosePopup();
-  });
-
-  // סווייפ על הפופאפ לעבור בין מחלקות
-  let pstx=null,psty=null;
-  let currentPopupIdx=0;
-  const sheet=document.getElementById('cv-popup-sheet');
-
-  sheet.addEventListener('touchstart',e=>{
-    pstx=e.touches[0].clientX;
-    psty=e.touches[0].clientY;
-  },{passive:true});
-
-  sheet.addEventListener('touchend',e=>{
-    if(pstx===null) return;
-    const dx=e.changedTouches[0].clientX-pstx;
-    const dy=e.changedTouches[0].clientY-psty;
-    pstx=null; psty=null;
-    if(Math.abs(dy)>Math.abs(dx)||Math.abs(dx)<50) return;
-    currentPopupIdx=(currentPopupIdx+(dx<0?1:-1)+N)%N;
-    cvGo(currentPopupIdx);
-    setTimeout(()=>cvOpenPopup(currentPopupIdx),200);
-  });
-
-  // עדכון index כשפותחים ידנית
-  const _origOpenPopup=cvOpenPopup;
-  cvOpenPopup=function(idx){ currentPopupIdx=idx; _origOpenPopup(idx); };
-
-  document.getElementById('cv-arr-l').onclick=()=>cvGo((cur+1)%N);
-  document.getElementById('cv-arr-r').onclick=()=>cvGo((cur-1+N)%N);
-
-  // touch swipe על כרטיסיות
-  let stx=null,sty=null;
-  document.getElementById('cv-swipe').addEventListener('touchstart',e=>{stx=e.touches[0].clientX;sty=e.touches[0].clientY;},{passive:true});
-  document.getElementById('cv-swipe').addEventListener('touchend',e=>{
-    if(stx===null)return;
-    const dx=e.changedTouches[0].clientX-stx,dy=e.changedTouches[0].clientY-sty;
-    stx=null;sty=null;
-    if(Math.abs(dy)>Math.abs(dx)||Math.abs(dx)<40)return;
-    cvGo((cur+(dx<0?1:-1)+N)%N);
-  });
-
-  cvBuild();
-}
-
-async function saveContactPhone(empId, phone){
-  if(!isMgr) return;
-  const p=phone.trim();
-  try{
-    await sb.from('employees').update({phone:p}).eq('id',empId);
-    const emp=employees.find(e=>e.id===empId);
-    if(emp) emp.phone=p;
-    showToast('📞 נשמר','success');
-  }catch(e){ showToast('שגיאה בשמירה','error'); console.error(e); }
-}
-
-function closeContactView(){
-  const el=document.getElementById('contact-view');
-  if(el) el.style.display='none';
-  document.getElementById('hub-screen').classList.add('active');
-  const exitBtn=document.getElementById('hub-exit-btn');
-  if(exitBtn) exitBtn.classList.add('show');
-}
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
@@ -12010,7 +11055,7 @@ window.addEventListener('DOMContentLoaded', ()=>{
   initSplash();
   setTimeout(loadDeptSel, 300);
   
-  // ═══ VAC BADGE — מעקב אחרי כל פתיחה של ה-Hub וריענון תקופתי ═══
+  // ═══ VAC BADGE — רענון בכל פתיחה של ה-Hub וריענון תקופתי ═══
   setTimeout(()=>{
     const hubScreen=document.getElementById('hub-screen');
     if(!hubScreen) return;
@@ -12237,102 +11282,53 @@ function showApprovalWaitingScreen(emp){
         waitingUserCheckTimer = null;
         scr.style.display = 'none';
         if(currentUser) initApp(currentUser);
-      } else if(data?.status === 'rejected'){
-        clearInterval(waitingUserCheckTimer);
-        waitingUserCheckTimer = null;
-        showApprovalRejectedScreen(emp);
       }
     }catch(e){ console.warn('[approval] poll error:', e); }
   }, 4000);
-}
-
-function showApprovalRejectedScreen(emp){
-  window._isBlockedNow=true;
-  // עובד חסום רואה "שגיאת חיבור לשרת" — בלי שום אזכור לחסימה
-  document.getElementById('auth-screen').style.display = 'none';
-  const app = document.getElementById('app');
-  if(app) app.style.display = 'none';
-  const hub = document.getElementById('hub-screen');
-  if(hub) hub.classList.remove('active');
-  let scr = document.getElementById('approval-waiting-screen');
-  if(!scr){
-    scr = document.createElement('div');
-    scr.id = 'approval-waiting-screen';
-    document.body.appendChild(scr);
-  }
-  scr.style.cssText = `
-    position:fixed; inset:0; z-index:99990;
-    background:radial-gradient(ellipse at center,#0d1424 0%,#03060c 70%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:24px; text-align:center; font-family:'Heebo',sans-serif; color:#f1f5f9;
-  `;
-  scr.innerHTML = `
-    <style>@keyframes connErrSpin{to{transform:rotate(360deg)}}</style>
-    <div id="conn-err-load" style="display:flex;flex-direction:column;align-items:center;gap:16px">
-      <div style="width:34px;height:34px;border:3px solid rgba(255,255,255,.15);border-top-color:#00d4ff;border-radius:50%;animation:connErrSpin .9s linear infinite"></div>
-      <div style="color:#94a3b8;font-size:15px;letter-spacing:1px">מתחבר לשרת...</div>
-    </div>
-    <div id="conn-err-box" style="display:none;flex-direction:column;align-items:center">
-      <div style="font-size:58px;margin-bottom:12px;opacity:.85">📡</div>
-      <div style="font-size:23px;font-weight:800;margin-bottom:8px">לא ניתן להתחבר לשרת</div>
-      <div dir="ltr" style="font-family:ui-monospace,monospace;font-size:13px;color:#f87171;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:8px;padding:3px 10px;margin-bottom:14px">Error 503 · Service Unavailable</div>
-      <div style="color:#94a3b8;font-size:15px;line-height:1.7;margin-bottom:24px;max-width:400px">בדוק את החיבור לאינטרנט ונסה שוב.<br>אם הבעיה נמשכת, נסה מאוחר יותר.</div>
-      <button onclick="connErrRetry();logBlockedAttempt()" style="border:1.5px solid #00d4ff;color:#00d4ff;background:transparent;border-radius:12px;padding:11px 28px;font:700 15px 'Heebo',sans-serif;cursor:pointer">נסה שוב</button>
-    </div>
-  `;
-  scr.style.display = 'flex';
-  connErrRetry();
-}
-function showNotApprovedScreen(emp){
-  window._isBlockedNow=true;
-  document.getElementById('auth-screen').style.display = 'none';
-  const app = document.getElementById('app'); if(app) app.style.display = 'none';
-  const hub = document.getElementById('hub-screen'); if(hub) hub.classList.remove('active');
-  let scr = document.getElementById('approval-waiting-screen');
-  if(!scr){ scr = document.createElement('div'); scr.id = 'approval-waiting-screen'; document.body.appendChild(scr); }
-  scr.style.cssText = `position:fixed; inset:0; z-index:99990;
-    background:radial-gradient(ellipse at center,#1a0a0a 0%,#050202 70%);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:30px; text-align:center; font-family:'Heebo',sans-serif; color:#fff;`;
-  scr.innerHTML = `
-    <div style="font-size:5rem;margin-bottom:20px;">⛔</div>
-    <div style="font-size:1.6rem;font-weight:800;color:#ff5566;text-shadow:0 0 14px rgba(255,85,102,0.6);margin-bottom:14px;">משתמש לא מאושר</div>
-    <div style="font-size:1rem;color:#ddaeae;margin-bottom:36px;line-height:1.6;max-width:480px;">לבירור יש לפנות למנהל.</div>
-    <button onclick="approvalLogout()" style="padding:10px 22px;background:rgba(255,85,102,0.15);border:1px solid #ff5566;color:#ff5566;border-radius:18px;cursor:pointer;font-family:inherit;font-weight:700;">התנתק</button>`;
-  scr.style.display = 'flex';
-}
-let _connErrT=null;
-function connErrRetry(){
-  const l=document.getElementById('conn-err-load'), b=document.getElementById('conn-err-box');
-  if(!l||!b) return;
-  clearTimeout(_connErrT);
-  l.style.display='flex'; b.style.display='none';
-  _connErrT=setTimeout(()=>{ l.style.display='none'; b.style.display='flex'; }, 3500+Math.random()*1500);
-}
-
-// בדיקה שקטה אם עובד מחובר נחסם בינתיים — כל 3 דקות + בחזרה ללשונית (שורה אחת, תעבורה זניחה)
-let _blockWatchTimer=null;
-function startBlockWatch(){
-  if(_blockWatchTimer) return;
-  const check=async()=>{
-    try{
-      if(isMgr||!currentEmp||!currentEmp.email) return;
-      const {data,error}=await sb.from('employees').select('status').eq('email',currentEmp.email).maybeSingle();
-      if(!error&&data?.status==='rejected'){
-        clearInterval(_blockWatchTimer);_blockWatchTimer=null;
-        try{ if(typeof window.stopPolling==='function') window.stopPolling(); }catch(_){}
-        showApprovalRejectedScreen(currentEmp);
-      }
-    }catch(e){}
-  };
-  _blockWatchTimer=setInterval(check,180000);
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&_blockWatchTimer) check(); });
 }
 
 async function approvalLogout(){
   if(waitingUserCheckTimer){ clearInterval(waitingUserCheckTimer); waitingUserCheckTimer = null; }
   try{ await sb.auth.signOut(); }catch(e){}
   location.reload();
+}
+
+function showRegistrationDeclinedScreen(emp){
+  document.getElementById('auth-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  if(app) app.style.display = 'none';
+  if(waitingUserCheckTimer){ clearInterval(waitingUserCheckTimer); waitingUserCheckTimer = null; }
+  let scr = document.getElementById('approval-waiting-screen');
+  if(!scr){
+    scr = document.createElement('div');
+    scr.id = 'approval-waiting-screen';
+    scr.style.cssText = `
+      position:fixed; inset:0; z-index:9990;
+      background:radial-gradient(ellipse at center,#0a1628 0%,#03050a 70%);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:30px; text-align:center; font-family:'Heebo',sans-serif; color:#fff;
+    `;
+    document.body.appendChild(scr);
+  }
+  scr.innerHTML = `
+    <div style="font-size:5rem;margin-bottom:20px;">🚫</div>
+    <div style="font-size:1.8rem;font-weight:800;color:#ff6b6b;margin-bottom:14px;">
+      ${approvalEsc(emp.full_name)}
+    </div>
+    <div style="font-size:1.1rem;color:#aacde6;margin-bottom:8px;line-height:1.6;max-width:480px;">
+      ההרשמה לא אושרה
+    </div>
+    <div style="font-size:0.9rem;color:#7a9ab8;margin-bottom:36px;line-height:1.6;max-width:480px;">
+      לפרטים נוספים ניתן לפנות למנהל.
+    </div>
+    <button onclick="approvalLogout()" style="
+      margin-top:10px; padding:8px 18px;
+      background:transparent; border:1px solid rgba(255,255,255,0.25);
+      color:#aaa; border-radius:18px; cursor:pointer;
+      font-family:inherit; font-size:0.85rem;
+    ">התנתק</button>
+  `;
+  scr.style.display = 'flex';
 }
 
 function approvalEsc(s){
@@ -12343,7 +11339,7 @@ function approvalEsc(s){
 async function loadPendingUsers(){
   try{
     const { data, error } = await sb.from('employees')
-      .select('id, full_name, email, phone, department_id, registered_at, status, position_percent')
+      .select('id, full_name, email, department_id, registered_at, status, position_percent')
       .eq('status', 'pending')
       .order('registered_at', { ascending: false });
     if(error) throw error;
@@ -12398,7 +11394,6 @@ function renderApprovalSettingsSection(){
         <div class="approval-row-name">${approvalEsc(u.full_name)}</div>
         <div class="approval-row-meta">
           <span>📧 ${approvalEsc(u.email)}</span>
-          ${u.phone ? `<span>📱 ${approvalEsc(u.phone)}</span>` : ''}
           <span>🏢 ${approvalEsc(dn)}</span>
           ${date ? `<span style="color:#94a3b8">🕒 ${date}</span>` : ''}
         </div>
@@ -12499,7 +11494,7 @@ function showPendingUsersPopup(){
       <div class="approval-popup-item">
         <div class="approval-popup-name">${approvalEsc(u.full_name)}</div>
         <div class="approval-popup-details">
-          ${approvalEsc(u.email)}${u.phone ? ' · ' + approvalEsc(u.phone) : ''} · ${approvalEsc(dn)}
+          ${approvalEsc(u.email)} · ${approvalEsc(dn)}
         </div>
       </div>
     `;
@@ -14565,7 +13560,6 @@ async function galSaveMasterView(){
   function addD(b,n){ var d=new Date(b); d.setDate(d.getDate()+n); return d; }
   function initials(n){ return String(n).trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join(''); }
   function fmtD(d){ return DSH[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1); }
-  function fmtPhone(p){ return p?String(p).replace(/[^\d]/g,'').replace(/(\d{3})(\d{3,4})(\d{4})/,'$1-$2-$3'):''; }
   function pad2(n){ n=((n%1440)+1440)%1440; return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'); }
   function catTime(c){ return c.e?(pad2(c.s)+'-'+pad2(c.e)):''; }
   function shiftIdsFor(c){ return c.ids||[]; }
@@ -14747,10 +13741,6 @@ async function galSaveMasterView(){
     });
     return out;
   }
-  function phoneOf(name){
-    var e=(typeof employees!=='undefined'?employees:[]).filter(function(x){return x.full_name===name;})[0];
-    return e&&e.phone?e.phone:'';
-  }
   function worksOn(name,dayIdx){
     var ks=Object.keys(S.cells);
     for(var i=0;i<ks.length;i++){
@@ -14846,21 +13836,13 @@ async function galSaveMasterView(){
           return '<span class="sp-p" style="--c:'+cat.color+'">'+x+'</span>';
         }).join('')+'</div>';
       }
-      function tel(list){
-        return '<div class="sp-ppl tel">'+list.map(function(x){
-          var ph=fmtPhone(phoneOf(x)), raw=String(phoneOf(x)).replace(/[^\d+]/g,'');
-          return '<div class="sp-prow" style="--c:'+cat.color+'"><span class="n2">'+x+'</span>'
-            +(ph?'<a href="tel:'+raw+'">📞 '+ph+'</a>':'<span class="noph">אין טלפון במערכת</span>')
-            +'</div>';
-        }).join('')+'</div>';
-      }
       if(!g.names.length){ inner='<div class="sp-none">לא מאויש</div>'; }
-      else if(!showRoles){ inner = isNight?tel(g.names):chips(g.names); }
+      else if(!showRoles){ inner = chips(g.names); }
       else {
         inner = gs.map(function(sg){
           return '<div class="sp-rolegrp">'
             +(sg.role?'<div class="sp-role">'+sg.role+'</div>':'')
-            +(isNight?tel(sg.names):chips(sg.names))+'</div>';
+            +(chips(sg.names))+'</div>';
         }).join('');
       }
       return '<div class="sp-row '+(g.names.length?'':'zero')+'">'
