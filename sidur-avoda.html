@@ -2788,6 +2788,9 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <span class="hub-p-icon">📋</span>
         <span class="hub-p-label" style="color:#E8550A">לוז</span>
       </button>
+      <button class="hub-planet hub-p3" tabindex="-1" aria-hidden="true" style="opacity:0.55;cursor:not-allowed;filter:grayscale(0.35);pointer-events:none">
+        <span class="hub-p-icon">📞</span>
+      </button>
     </div>
 
     <!-- SUN — סידורים -->
@@ -9864,6 +9867,7 @@ function hubStartSnake(){
   var S={x:210,y:210,r:52,c:'#00d5ff'};
   var planets=[
     {x:210, y:60,  r:42, c:'#E8550A'},  // לו"ז (מעל)
+    {x:328, y:340, r:45, c:'#ff4466'},  // דף קשר (ימין-תחתון)
     {x:92,  y:340, r:49, c:'#cc44ff'}   // חופשות (שמאל-תחתון)
   ];
   function ang(p){ return Math.atan2(p.y-S.y, p.x-S.x); }
