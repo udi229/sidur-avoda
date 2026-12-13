@@ -385,11 +385,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
   @keyframes onair{0%,100%{background:#cc0000;box-shadow:0 0 12px #ff000077}50%{background:#ff1111;box-shadow:0 0 28px #ff0000aa}}
 
   /* מנורת ON-AIR (אינדיקציית חיבור) — תמיד מוצגת לאודי; נדלקת/כבויה לפי חיבור */
-  /* פס ניאון לבן עדין שעובר על כפתור ההודעות */
-  #hub-announce-btn .ann-sweep{ position:absolute; top:0; bottom:0; width:30%; z-index:1; pointer-events:none;
-    background:linear-gradient(100deg, transparent, rgba(255,255,255,0.6), transparent);
-    filter:blur(1.5px); transform:skewX(-18deg);
-    animation:annSweep 5s ease-in-out infinite; }
   @keyframes annSweep{ 0%{ left:-40%; } 45%{ left:120%; } 100%{ left:120%; } }
 
   #hub-onair{ display:none; z-index:60; align-items:center; gap:7px; padding:8px 13px; border-radius:20px;
@@ -1529,7 +1524,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
     .vcal-hlab{font-size:7.5px;right:21px;left:2px;text-align:center}
     .vcal-star{display:none}
   }
-  @media (max-width:600px){ #nav-usage .nav-usage-lbl{display:none} #nav-usage{padding-left:10px;padding-right:10px} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=DSEG7+Classic:ital,wght@0,400;0,700&display=swap" rel="stylesheet">
@@ -2788,8 +2782,9 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <span class="hub-p-icon">📋</span>
         <span class="hub-p-label" style="color:#E8550A">לוז</span>
       </button>
-      <button class="hub-planet hub-p3" tabindex="-1" aria-hidden="true" style="opacity:0.55;cursor:not-allowed;filter:grayscale(0.35);pointer-events:none">
+      <button class="hub-planet hub-p3" tabindex="-1" aria-hidden="true" style="cursor:default;filter:none;pointer-events:none">
         <span class="hub-p-icon">📞</span>
+        <span class="hub-p-label" style="color:#ff6688"></span>
       </button>
     </div>
 
@@ -2826,8 +2821,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
     <span class="sb-ic">👥</span><span class="sb-lb">מי במשמרת</span><span class="sb-n" id="hub-shift-count">—</span>
   </button>
 
-  <!-- כפתור ניהול הודעות (רק לאודי) -->
-  <button id="hub-announce-btn" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);right:auto;top:auto;z-index:2147483647;pointer-events:auto;padding:7px 12px;border-radius:10px;border:1px solid #ff2a2a;background:rgba(30,4,4,0.55);color:#ff6b6b;font-size:12px;font-weight:800;letter-spacing:0.5px;font-family:'Heebo',sans-serif;cursor:pointer;overflow:hidden;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 0 7px #ff000055,0 0 14px #ff000022;text-shadow:0 0 6px #ff000088"><span style="position:relative;z-index:2">✉️</span><span class="ann-sweep"></span></button>
 
   <button class="hub-btn-exit" id="hub-exit-btn" onclick="hubExit()">
     <span class="exit-icon">🚪</span>
@@ -2964,7 +2957,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
       <div id="sched-zoom-wrap">
         <div id="sched-wrap"><div class="loading">⏳ טוען...</div></div>
       </div>
-      <div id="online-list" style="display:none;margin-top:16px"></div>
     </div>
 
     <div id="view-stats" style="display:none">
@@ -2974,16 +2966,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
 
     <div id="view-settings" style="display:none">
       <div class="sec-title">הגדרות מערכת</div>
-      <div id="broadcast-set-sec" class="set-sec collapsed" style="display:none">
-        <h3 onclick="toggleSetSec(this)">📢 שליחת הודעה לעובדים</h3>
-        <div class="set-sec-body" style="padding-top:10px">
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <input id="broadcast-msg" type="text" placeholder="✍️ כתוב הודעה לעובדים..." style="flex:1;min-width:200px;padding:7px 12px;border:1.5px solid #7c3aed;border-radius:20px;font-size:13px;outline:none;font-family:inherit" />
-            <button onclick="sendBroadcastNotif()" style="padding:7px 16px;background:#7c3aed;color:white;border:none;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">📤 שלח לכולם</button>
-            <span id="broadcast-status" style="font-size:12px;color:#16a34a;white-space:nowrap"></span>
-          </div>
-        </div>
-      </div>
       <div class="set-sec collapsed">
         <h3 onclick="toggleSetSec(this)">מחלקות</h3>
         <div class="set-sec-body">
@@ -3048,12 +3030,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
           <button class="btn-add" onclick="addFreelancer()">+ הוסף</button>
         </div>
         <div class="item-list" id="freelancer-list"></div>
-      </div>
-      </div>
-      <div class="set-sec collapsed" id="usage-settings-sec">
-        <h3 onclick="toggleSetSec(this)">📊 שימוש באפליקציה</h3>
-        <div class="set-sec-body">
-        <div class="notice n-info" style="margin-bottom:14px">💡 מי נכנס לסידור, ללוח החופשות, ללוז ולאנשי הקשר — ב-30 הימים האחרונים. כל מסך נספר פעם אחת ביום לכל עובד.</div>
       </div>
       </div>
       <div class="set-sec collapsed" id="create-user-sec">
@@ -3982,7 +3958,6 @@ function enterMgr(label='מנהל',type='primary',realEmp=null){
   document.getElementById('hdr-nm').textContent=label;
   document.getElementById('hdr-rl').textContent='מנהל מערכת';
   document.getElementById('nav-stats').style.display='inline-block';
-  const _nu=document.getElementById('nav-usage'); if(_nu) _nu.style.display=(type==='primary')?'inline-block':'none';
   const _gs=document.getElementById('settings-gear-btn');if(_gs)_gs.style.display='none';
     const _gsl=document.getElementById('settings-gear-logo');if(_gsl)_gsl.style.display='inline-block';
     const _li=document.getElementById('hdr-logo-icon');if(_li)_li.style.display='none';
@@ -3999,7 +3974,7 @@ function enterMgr(label='מנהל',type='primary',realEmp=null){
     if(srch) srch.style.display='block';
     const myShiftsBtn=document.getElementById('my-shifts-btn');
     if(myShiftsBtn) myShiftsBtn.style.display='none';
-    updateWeekUI();renderDeptTabs();renderSchedule();renderOnlineList();
+    updateWeekUI();renderDeptTabs();renderSchedule();
     if(typeof window.startPolling==='function') window.startPolling();
     // סימון ראשוני שהחיבור פעיל (למנורת ON-AIR) + עדכון מיידי
     window._lastPollOk=Date.now();
@@ -4138,7 +4113,6 @@ async function initApp(user){
   showHub();
   const _deptTitle=departments.find(d=>d.id===currentEmp?.department_id)?.title||null;
   playWelcome(currentEmp?.full_name||'', currentEmp?.role||'employee', _deptTitle);
-  requestNotifPermission().then(setupNotifChannel);
   saveEmployeeToIDB(currentEmp?.full_name);
   // check for unread notifications (badge)
   checkPendingBadge();
@@ -4148,7 +4122,6 @@ async function initApp(user){
   const deptTitle=dept4role?.title||(role==='manager'?'מנהל':'עובד');
   document.getElementById('hdr-rl').textContent=deptTitle;
   document.getElementById('nav-stats').style.display=(role==='manager')?'inline-block':'none';
-  { const _nu=document.getElementById('nav-usage'); if(_nu) _nu.style.display='none'; }
   const _gsl2=document.getElementById('settings-gear-logo');if(_gsl2)_gsl2.style.display='none';
     const _li2=document.getElementById('hdr-logo-icon');if(_li2)_li2.style.display='flex';
   if(role==='team_lead'&&currentEmp.department_id) activeDeptId=currentEmp.department_id;
@@ -4175,7 +4148,6 @@ async function initApp(user){
   const _navloz=document.getElementById('nav-loz');if(_navloz)_navloz.style.display='inline-block';
   renderDeptTabs();
   renderSchedule();
-  requestNotifications();
 
   // התראת חופשה בכניסה לאפליקציה — רק לראשי צוות ונציגים
   if(currentEmp?.role==='team_lead' || currentEmp?.role==='manager'){
@@ -4893,155 +4865,6 @@ async function ensureSched(dId){
   schedules[dId]=data;return data;
 }
 
-const VAPID_PUBLIC_KEY = 'BEZSJ3egcBOhyZ3ExGVG5Ti790C71LC02w2dPg5257_p9t8F_hzXiJZ8wZw5a41JH9xQs1q-m_2OkPdAZP3Ozy4';
-const PUSH_EDGE_URL = 'https://efkcnuzbmwnslhgvpxws.supabase.co/functions/v1/push-notify';
-
-// נקודת רישום שנייה של ה-SW — מושבתת.
-// בלי זה הלולאה חוזרת ברגע שמשתמש מאשר התראות.
-// sw.js הנוכחי הוא נייטרלי ואין בו מאזין 'push' — אין מה להפעיל.
-// כשיהיה sw.js אמיתי עם push — להפוך ל-true.
-const SW_PUSH_ENABLED = false;
-
-async function requestNotifPermission(){
-  if(!SW_PUSH_ENABLED){ console.log('[SW] רישום push מושבת'); return; }
-  if(!('Notification' in window)) return;
-  if(!('serviceWorker' in navigator)) return;
-  
-  let permission = Notification.permission;
-  if(permission === 'default') permission = await Notification.requestPermission();
-  if(permission !== 'granted') return;
-  
-  try{
-    // Register service worker
-    const reg = await navigator.serviceWorker.register('/sidur-avoda/sw.js');
-    // Force update the service worker to pick up new version
-    await reg.update();
-    await navigator.serviceWorker.ready;
-    
-    // Subscribe to push
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-    });
-    
-    // Save subscription to Supabase
-    if(currentEmp && !isMgr){
-      await sb.from('push_subscriptions').upsert({
-        employee_name: currentEmp.full_name,
-        subscription: sub.toJSON()
-      }, {onConflict: 'employee_name'});
-    }
-  }catch(e){ console.log('push setup:', e); }
-}
-
-function urlBase64ToUint8Array(base64String){
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
-}
-
-async function sendPushToEmployee(employeeName, shiftId, dayIdx, action){
-  const shift=shiftTypes.find(s=>s.id===shiftId)||{name:'משמרת'};
-  const dayName=DAYS_DISPLAY[dayIdx]||'';
-  console.log('sendPush to:', employeeName, action);
-  try{
-    const res=await fetch(PUSH_EDGE_URL, {
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVma2NudXpibXduc2xoZ3ZweHdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NzA5ODksImV4cCI6MjA4OTE0Njk4OX0.stckE-88HoROHcPU9Rjlo4g-nMFBhJKHIUhSt2jlgEc','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVma2NudXpibXduc2xoZ3ZweHdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NzA5ODksImV4cCI6MjA4OTE0Njk4OX0.stckE-88HoROHcPU9Rjlo4g-nMFBhJKHIUhSt2jlgEc'},
-      body: JSON.stringify({employee_name:employeeName, shift_name:shift.name, day_name:dayName, action:'broadcast', message:action==='added'?`שובצת למשמרת ${shift.name} ביום ${dayName}`:`הוסרת ממשמרת ${shift.name} ביום ${dayName}`})
-    });
-  }catch(e){ console.log('push send error:', e); }
-}
-
-async function notifyIfAffected(dId, shiftId, dayIdx, names, prevNames){
-  // Push notifications are no longer sent on assignment — only on schedule publish
-  const added=names.filter(n=>!prevNames||!prevNames.includes(n));
-  const removed=(prevNames||[]).filter(n=>!names.includes(n));
-  // broadcast for open browsers only
-  const ch=window._notifChannel;
-  if(ch&&(added.length||removed.length)){
-    const shift=shiftTypes.find(s=>s.id===shiftId)||{name:'משמרת'};
-    const dayName=DAYS_DISPLAY[dayIdx]||'';
-    ch.send({type:'broadcast',event:'shift_change',payload:{added,removed,shiftName:shift.name,dayName,dId}});
-  }
-}
-async function notifyRemoved(dId, shiftId, dayIdx, removedName){
-  // Push notifications are no longer sent on removal — only on schedule publish
-  const ch=window._notifChannel;
-  if(ch){
-    const shift=shiftTypes.find(s=>s.id===shiftId)||{name:'משמרת'};
-    const dayName=DAYS_DISPLAY[dayIdx]||'';
-    ch.send({type:'broadcast',event:'shift_change',payload:{added:[],removed:[removedName],shiftName:shift.name,dayName,dId}});
-  }
-}
-
-async function sendBroadcastNotif(){
-  const msg = document.getElementById('broadcast-msg').value.trim();
-  const statusEl = document.getElementById('broadcast-status');
-  if(!msg){ statusEl.style.color='#dc2626'; statusEl.textContent='יש לכתוב הודעה לפני השליחה'; return; }
-  statusEl.style.color='#94a3b8'; statusEl.textContent='שולח...';
-  try{
-    // Get all employees with subscriptions
-    const {data:subs} = await sb.from('push_subscriptions').select('employee_name');
-    if(!subs||subs.length===0){ statusEl.style.color='#dc2626'; statusEl.textContent='אין עובדים רשומים להתראות'; return; }
-    const names=[...new Set(subs.map(s=>s.employee_name))];
-    let sent=0;
-    for(const name of names){
-      try{
-        const res=await fetch(PUSH_EDGE_URL,{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVma2NudXpibXduc2xoZ3ZweHdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NzA5ODksImV4cCI6MjA4OTE0Njk4OX0.stckE-88HoROHcPU9Rjlo4g-nMFBhJKHIUhSt2jlgEc','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVma2NudXpibXduc2xoZ3ZweHdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NzA5ODksImV4cCI6MjA4OTE0Njk4OX0.stckE-88HoROHcPU9Rjlo4g-nMFBhJKHIUhSt2jlgEc'},
-          body:JSON.stringify({employee_name:name, shift_name:'', day_name:'', action:'broadcast', message:msg})
-        });
-        if(res.ok) sent++;
-      }catch(e){}
-    }
-    statusEl.style.color='#16a34a';
-    statusEl.textContent=`✅ נשלח ל-${sent} עובדים`;
-    document.getElementById('broadcast-msg').value='';
-  }catch(e){
-    statusEl.style.color='#dc2626';
-    statusEl.textContent='שגיאה בשליחה';
-  }
-}
-
-async function notifyPublishedCV(cv){
-  // Send push ONLY to employees actually assigned in this combined view's schedules
-  try{
-    const deptIds=cv.dept_ids;
-    // Collect all names from cellData for these departments
-    const assignedNames=new Set();
-    for(const deptId of deptIds){
-      const sched=schedules[deptId];
-      if(!sched) continue;
-      // scan all cellData keys for this schedule
-      for(const key of Object.keys(cellData)){
-        if(!key.startsWith(sched.id)) continue;
-        const val=cellData[key]?.content||'';
-        if(!val) continue;
-        val.split('|').filter(Boolean).forEach(n=>assignedNames.add(n));
-      }
-    }
-    if(assignedNames.size===0) return;
-    for(const name of assignedNames){
-      try{
-        await fetch(PUSH_EDGE_URL,{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVma2NudXpibXduc2xoZ3ZweHdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NzA5ODksImV4cCI6MjA4OTE0Njk4OX0.stckE-88HoROHcPU9Rjlo4g-nMFBhJKHIUhSt2jlgEc','apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVma2NudXpibXduc2xoZ3ZweHdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1NzA5ODksImV4cCI6MjA4OTE0Njk4OX0.stckE-88HoROHcPU9Rjlo4g-nMFBhJKHIUhSt2jlgEc'},
-          body:JSON.stringify({employee_name:name, shift_name:cv.name, day_name:'', action:'broadcast', message:`הסידור השבועי פורסם — לחץ לצפייה`})
-        });
-      }catch(e){}
-    }
-  }catch(e){ console.log('notifyPublishedCV error:',e); }
-}
-function showNotif(title, body){
-  if(Notification.permission==='granted'){
-    try{ new Notification(title,{body,dir:'rtl',lang:'he',icon:'icon.png'}); }catch(e){}
-  }
-  // set badge count
-  setBadge(1);
-}
 
 function setBadge(count){
   try{
@@ -5089,19 +4912,6 @@ function saveEmployeeToIDB(name){
   }catch(e){}
 }
 
-function setupNotifChannel(){
-  // use a dedicated channel name so all clients share it
-  const ch=sb.channel('shift-notifications',{
-    config:{broadcast:{self:false}} // don't receive own broadcasts
-  });
-  ch.on('broadcast',{event:'shift_change'},({payload})=>{
-      // התראות "שובצת/הוסרת ממשמרת" בוטלו לבקשת אודי — נשאר רק שליחה ידנית
-      if(!currentEmp) return;
-    }).subscribe((status)=>{
-      console.log('notif channel:', status);
-    });
-  window._notifChannel=ch;
-}
 
 async function saveNames(dId,shiftId,dayIdx,names){
   const sched=await ensureSched(dId);
@@ -5129,7 +4939,6 @@ async function removeName(dId,shiftId,dayIdx,name){
   const sched=schedules[dId]; if(!sched) return;
   const names=getCellNames(sched.id,shiftId,dayIdx).filter(n=>n!==name);
   await saveNames(dId,shiftId,dayIdx,names);
-  notifyRemoved(dId,shiftId,dayIdx,name);
   renderSchedule();
 }
 
@@ -5140,7 +4949,6 @@ async function addName(dId,shiftId,dayIdx,name){
   if(prevNames.includes(name)){console.log('[addName] already exists');return;}
   const names=[...prevNames,name];
   await saveNames(dId,shiftId,dayIdx,names);
-  await notifyIfAffected(dId,shiftId,dayIdx,names,prevNames);
   closeDropdown();
   renderSchedule();
 }
@@ -5925,7 +5733,7 @@ function renderSchedule(){
       }
     }
   }
-  renderOnlineList();
+  
   // clear badge when user views their own schedule
   if(!isMgr&&currentEmp) clearBadge();
   updateToolbarSubmitBtn();
@@ -6045,12 +5853,11 @@ function renderSchedule(){
   wrap.appendChild(noteDiv);
 
   // online list
-  renderOnlineList();
+  
   // Auto-fit zoom on mobile
   if(window.innerWidth<600) setTimeout(autoFitMobile,60);
 }
 
-function renderOnlineList(){ const el=document.getElementById('online-list'); if(el) el.style.display='none'; }
 
 // ── STATS ──
 let _highlightedEmp = null;
@@ -6182,7 +5989,7 @@ function renderStats(){
 
   if(!html) html='<div style="color:#94a3b8;padding:20px;text-align:center">אין נתונים לשבוע זה</div>';
   wrap.innerHTML=html;
-  renderOnlineList();
+  
 }
 
 
@@ -6468,9 +6275,6 @@ function renderSettings(){
     const cuDept=document.getElementById('cu-dept');
     if(cuDept){ const keep=cuDept.value; cuDept.innerHTML='<option value="">בחר מחלקה...</option>'+departments.map(d=>`<option value="${d.id}">${d.name}</option>`).join(''); if(keep) cuDept.value=keep; }
   }catch(_){}
-  // Show broadcast section only for primary manager (אודי)
-  const bcastSec = document.getElementById('broadcast-set-sec');
-  if(bcastSec) bcastSec.style.display = isSecondary ? 'none' : '';
   // For secondary manager: show only freelancers + employees sections
   document.querySelectorAll('#view-settings .set-sec').forEach((sec,i) => {
     if(isSecondary){
@@ -6726,8 +6530,6 @@ async function delEmp(id){
     if(email){
       await sb.from('vac_requests').delete().eq('user_id', email);
       await sb.from('vac_notifications').delete().eq('user_id', email);
-      await sb.from('push_subscriptions').delete().eq('employee_name', name);
-      await sb.from('push_messages').delete().eq('employee_name', name);
     }
     // Delete from employees
     await sb.from('employees').delete().eq('id',id);
@@ -6944,17 +6746,6 @@ function openDatePicker(){
 }
 
 // ── STARTUP ──
-// Request notification permission
-async function requestNotifications(){
-  if(!('Notification' in window)) return;
-  if(Notification.permission==='default'){
-    await Notification.requestPermission();
-  }
-}
-function showNotification(title, body){
-  if(!('Notification' in window)||Notification.permission!=='granted') return;
-  new Notification(title,{body,icon:'icon.png',dir:'rtl',lang:'he'});
-}
 
 // Session restore runs AFTER splash (via showHubOrAuth)
 // Keeping IIFE empty - showHubOrAuth handles it
@@ -9788,8 +9579,6 @@ function showHub(){
   if(exitBtn) exitBtn.classList.add('show');
   hubInitStars();
   if(typeof updateOnAirIndicator==='function') updateOnAirIndicator();
-  if(typeof annShowManageBtn==='function') annShowManageBtn();
-  if(typeof annCheckAndShow==='function') setTimeout(annCheckAndShow, 600);
   // עדכון אוטומטי של הבאדג' על כפתור החופשות - בלי תלות בכניסה ללוח חופשות
   console.log('[vac-badge] showHub called - triggering badge update');
   // Retry quietly until loadDB/updateVacBadge are available (they load async)
@@ -11714,368 +11503,6 @@ if(typeof window!=='undefined'){
   if(!window._onairTimer){ window._onairTimer=setInterval(()=>{ if(typeof updateOnAirIndicator==='function') updateOnAirIndicator(); }, 5000); }
 }
 
-// ===================== מערכת הודעות (Announcements) =====================
-let annList=[];              // כל ההודעות מה-DB
-let annQueue=[];             // תור הודעות שלא נראו — להצגה
-let annCurrent=null;
-
-// טעינת הודעות פעילות
-async function annLoad(){
-  try{
-    const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false});
-    if(error) throw error;
-    annList=data||[];
-    return true;
-  }catch(e){
-    console.warn('[ann] load failed:',e?.message||e);
-    annList=[];
-    return false;
-  }
-}
-// האם הודעה פעילה (לא בוטלה + לא פג תוקף)
-function annIsActive(a){
-  if(!a||a.active===false) return false;
-  if(a.expires_at){ if(new Date(a.expires_at).getTime() < Date.now()) return false; }
-  return true;
-}
-// האם ההודעה "בכל כניסה" (always) — לפי עמודת show_mode או סימון ב-body
-function annIsAlways(a){
-  if(!a) return false;
-  if(a.show_mode==='always') return true;
-  if(typeof a.body==='string' && a.body.indexOf('[[ALWAYS]]')===0) return true;
-  return false;
-}
-// טקסט נקי (בלי הסימונים הפנימיים)
-function annBodyText(a){
-  let b=(a&&a.body)||'';
-  b=b.replace(/^\[\[ALWAYS\]\]/,'');
-  b=b.replace(/^\[\[TO:[^\]]*\]\]/,'');
-  b=b.replace(/^\[\[ST:[^\]]*\]\]/,'');
-  b=b.replace(/^\[\[BT:[^\]]*\]\]/,'');
-  // הסימונים יכולים לבוא בכל סדר — ננקה שוב
-  b=b.replace(/^\[\[(ALWAYS|TO:[^\]]*|ST:[^\]]*|BT:[^\]]*)\]\]/g,'');
-  return b;
-}
-// עיצוב ההודעה (מעמודה או מסימון)
-function annStyle(a){
-  if(a && a.style) return a.style;
-  const m=(a&&a.body||'').match(/\[\[ST:([^\]]*)\]\]/);
-  return m ? m[1] : 'neon-blue';
-}
-// סוג כפתור התגובה
-function annBtnType(a){
-  if(a && a.btn_type) return a.btn_type;
-  const m=(a&&a.body||'').match(/\[\[BT:([^\]]*)\]\]/);
-  return m ? m[1] : 'ok';
-}
-// זיהוי נמענים — מעמודות target_type/target_value או מסימון [[TO:type:value]] ב-body
-function annTarget(a){
-  if(!a) return {type:'all',value:null};
-  if(a.target_type){ return {type:a.target_type, value:a.target_value||null}; }
-  const m=(a.body||'').match(/^\[\[TO:([^:]+):([^\]]*)\]\]/);
-  if(m){ return {type:m[1], value:m[2]||null}; }
-  return {type:'all',value:null};
-}
-// האם ההודעה מיועדת לצופה הנוכחי
-function annMatchesViewer(a){
-  const t=annTarget(a);
-  if(t.type==='all' || !t.type) return true;
-  if(t.type==='dept'){
-    return !!(currentEmp && currentEmp.department_id && String(currentEmp.department_id)===String(t.value));
-  }
-  if(t.type==='user'){
-    const email=(currentUser&&currentUser.email)||'';
-    const name=(currentEmp&&currentEmp.full_name)||'';
-    return (email && email===t.value) || (name && name===t.value);
-  }
-  return true;
-}
-// האם העובד כבר ראה
-function annSeen(id){
-  try{ return localStorage.getItem('ann_seen_'+id)==='1'; }catch(e){ return false; }
-}
-function annMarkSeen(id){
-  try{ localStorage.setItem('ann_seen_'+id,'1'); }catch(e){}
-}
-// בדיקה והצגת הודעות שלא נראו (נקרא בכניסה)
-async function annCheckAndShow(){
-  await annLoad();
-  annQueue = annList.filter(a=>{
-    if(!annIsActive(a)) return false;
-    if(!annMatchesViewer(a)) return false;    // רק למי שההודעה מיועדת לו
-    // מצב 'always' — מוצג בכל כניסה עד פג תוקף. 'once' — רק אם לא נראה.
-    if(annIsAlways(a)) return true;
-    return !annSeen(a.id);
-  });
-  annShowNext();
-}
-function annShowNext(){
-  if(!annQueue.length){ annCurrent=null; document.getElementById('ann-popup-overlay').style.display='none'; return; }
-  annCurrent=annQueue.shift();
-  const ov=document.getElementById('ann-popup-overlay');
-  if(ov && ov.parentElement!==document.body){ document.body.appendChild(ov); }
-  // פלטת ניאון לפי העיצוב שנבחר
-  const PAL={
-    'neon-blue':  {c:'#38bdf8', t:'#7dd3fc'},
-    'neon-purple':{c:'#a855f7', t:'#d8b4fe'},
-    'neon-red':   {c:'#ef4444', t:'#fca5a5'},
-    'neon-green': {c:'#22c55e', t:'#86efac'},
-    'neon-gold':  {c:'#f59e0b', t:'#fcd34d'}
-  };
-  const st=PAL[annStyle(annCurrent)]||PAL['neon-blue'];
-  const card=document.getElementById('ann-popup-card');
-  card.style.border='2px solid '+st.c;
-  card.style.boxShadow='0 0 0 1px '+st.c+'66,0 0 30px '+st.c+'77,0 0 70px '+st.c+'33,0 16px 50px rgba(0,0,0,0.6)';
-  const titleEl=document.getElementById('ann-popup-title');
-  titleEl.style.textShadow='0 0 14px '+st.c;
-  titleEl.textContent=annCurrent.title||'';
-  document.getElementById('ann-popup-body').textContent=annBodyText(annCurrent);
-  // כפתורים לפי הסוג שנבחר
-  const btnWrap=document.getElementById('ann-popup-buttons');
-  const bt=annBtnType(annCurrent);
-  const neonBtn=(label,col,resp)=>`<button onclick="annRespond('${resp}')" style="flex:1;padding:12px;border-radius:12px;border:2px solid ${col};background:transparent;color:${col};font-weight:800;font-size:15px;font-family:inherit;cursor:pointer;text-shadow:0 0 8px ${col};box-shadow:0 0 14px ${col}55,inset 0 0 14px ${col}22;transition:all .2s" onmouseover="this.style.background='${col}22'" onmouseout="this.style.background='transparent'">${label}</button>`;
-  if(bt==='yesno'){
-    btnWrap.innerHTML=neonBtn('כן','#22c55e','yes')+neonBtn('לא','#ef4444','no');
-  } else {
-    btnWrap.innerHTML=neonBtn('הבנתי',st.c,'ok');
-  }
-  ov.style.setProperty('display','flex','important');
-  ov.style.setProperty('z-index','2147483647','important');
-}
-// תגובת העובד (הבנתי / כן / לא)
-function annRespond(resp){
-  if(annCurrent){
-    if(!annIsAlways(annCurrent)){ annMarkSeen(annCurrent.id); }
-    annRecordRead(annCurrent.id, resp);
-  }
-  annShowNext();
-}
-function annDismissCurrent(){
-  // מסמנים "נראה" רק להודעות חד-פעמיות. 'always' תחזור בכניסה הבאה.
-  if(annCurrent && !annIsAlways(annCurrent)){ annMarkSeen(annCurrent.id); }
-  // תיעוד במסד הנתונים — מי אישר (כדי שאודי יראה)
-  if(annCurrent){ annRecordRead(annCurrent.id); }
-  annShowNext();
-}
-// רישום אישור קריאה של העובד (upsert — פעם אחת לכל עובד להודעה)
-async function annRecordRead(annId, resp){
-  try{
-    const name = (currentEmp&&currentEmp.full_name) || (currentUser&&currentUser.email) || 'לא ידוע';
-    const email = (currentUser&&currentUser.email) || (currentEmp&&currentEmp.email) || name;
-    const rec = { announcement_id: annId, user_email: email, user_name: name, seen_at: new Date().toISOString() };
-    if(resp) rec.response = resp;
-    let up = await sb.from('announcement_reads').upsert(rec, { onConflict: 'announcement_id,user_email' });
-    if(up.error && /response|column|schema cache|PGRST204/i.test(up.error.message||'')){
-      // עמודת response לא קיימת — נשמור בלי
-      delete rec.response;
-      await sb.from('announcement_reads').upsert(rec, { onConflict: 'announcement_id,user_email' });
-    }
-  }catch(e){ console.warn('[ann] record read failed (table may be missing):', e?.message||e); }
-}
-
-// ---------- ניהול (רק אודי) ----------
-function annCanManage(){ return isMgr && window._mgrType==='primary'; }
-function annShowManageBtn(){
-  const b=document.getElementById('hub-announce-btn');
-  if(!b) return;
-  b.style.display = annCanManage() ? 'block' : 'none';
-  // חיבור מאזין לחיצה ישירות (אמין יותר מ-inline onclick)
-  if(annCanManage() && !b._annBound){
-    b._annBound=true;
-    b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); annOpenManager(); }, true);
-    b.addEventListener('touchend', function(ev){ ev.preventDefault(); annOpenManager(); }, true);
-  }
-}
-function annOpenManager(){
-  try{
-    console.log('[ann] openManager clicked — build v2');
-    const ov=document.getElementById('ann-manager-overlay');
-    if(!ov){ alert('שגיאה: חלון ההודעות לא נמצא ב-DOM'); return; }
-    // הבטח שהחלון הוא ישירות תחת body (יוצא מכל stacking context של ה-hub)
-    if(ov.parentElement!==document.body){ document.body.appendChild(ov); }
-    // כפה תצוגה ומעל הכל
-    ov.style.setProperty('display','flex','important');
-    ov.style.setProperty('z-index','2147483647','important');
-    ov.style.setProperty('position','fixed','important');
-    ov.style.setProperty('inset','0','important');
-    if(typeof annFillTargets==='function') annFillTargets();
-    // רענון אוטומטי של "מי ראה" כל עוד החלון פתוח — עדכון מיידי כשמישהו מסמן
-    if(window._annReadsTimer) clearInterval(window._annReadsTimer);
-    window._annReadsTimer=setInterval(()=>{
-      const ov2=document.getElementById('ann-manager-overlay');
-      if(!ov2 || ov2.style.display==='none'){ clearInterval(window._annReadsTimer); window._annReadsTimer=null; return; }
-      annLoadReads().then(()=>{ try{ annRenderList(); }catch(e){} });
-    }, 4000);
-    // טען נתונים ברקע עם הגנות
-    Promise.resolve()
-      .then(()=>annLoad().catch(e=>{console.warn('[ann] load err',e);}))
-      .then(()=>annLoadReads().catch(e=>{console.warn('[ann] reads err',e);}))
-      .then(()=>{ try{ annRenderList(); }catch(e){ console.warn('[ann] render err',e); } });
-  }catch(e){
-    console.error('[ann] openManager error:',e);
-    alert('שגיאה בפתיחת חלון ההודעות: '+e.message);
-  }
-}
-// טעינת כל אישורי הקריאה
-let annReads=[];
-async function annLoadReads(){
-  try{
-    const {data,error}=await sb.from('announcement_reads').select('*');
-    if(error) throw error;
-    annReads=data||[];
-  }catch(e){ console.warn('[ann] load reads failed:',e?.message||e); annReads=[]; }
-}
-function annReadsFor(annId){ return annReads.filter(r=>r.announcement_id===annId); }
-function annCloseManager(){
-  document.getElementById('ann-manager-overlay').style.display='none';
-  if(window._annReadsTimer){ clearInterval(window._annReadsTimer); window._annReadsTimer=null; }
-}
-function annToggleExpiry(){
-  const t=document.getElementById('ann-new-exptype').value;
-  document.getElementById('ann-new-expat').style.display = (t==='date') ? 'inline-block' : 'none';
-}
-// בחירת נמענים — הצגת הרשימה המתאימה
-function annToggleTarget(){
-  const t=document.getElementById('ann-new-target').value;
-  const dSel=document.getElementById('ann-new-target-dept');
-  const uSel=document.getElementById('ann-new-target-user');
-  dSel.style.display = (t==='dept') ? 'inline-block' : 'none';
-  uSel.style.display = (t==='user') ? 'inline-block' : 'none';
-}
-// מילוי רשימות מחלקות/עובדים
-function annFillTargets(){
-  const dSel=document.getElementById('ann-new-target-dept');
-  const uSel=document.getElementById('ann-new-target-user');
-  if(dSel){
-    dSel.innerHTML=(window.departments||[]).map(d=>`<option value="${d.id}">${d.title||d.name||d.id}</option>`).join('');
-  }
-  if(uSel){
-    const roleHeb={employee:'עובד',team_lead:'ראש צוות',manager:'מנהל'};
-    const emps=(window.employees||[]).slice()
-      .filter(e=>e && e.full_name);
-    // ודא שאפרת ניצ'קו נמצאת ברשימה (מנהלת משנה שהיא גם עובדת)
-    if(!emps.some(e=>(e.full_name||'').indexOf('אפרת')===0)){
-      emps.push({full_name:"אפרת ניצ'קו", email:'efrat', role:'manager', department_id:null});
-    }
-    emps.sort((a,b)=>(a.full_name||'').localeCompare(b.full_name||'','he'));
-    uSel.innerHTML=emps.map(e=>{
-      // "תפקיד": כותרת המחלקה אם יש, אחרת התפקיד הכללי (עובד/ראש צוות/מנהל)
-      const dept=(window.departments||[]).find(d=>d.id===e.department_id);
-      const jobLabel = (dept && (dept.title||dept.name)) || roleHeb[e.role] || 'עובד';
-      return `<option value="${e.email||e.full_name}">${e.full_name} · ${jobLabel}</option>`;
-    }).join('');
-  }
-}
-function annMgrStatus(msg,kind){
-  const el=document.getElementById('ann-mgr-status'); if(!el) return;
-  const c={ok:'#16a34a',err:'#dc2626',info:'#2563eb'}[kind]||'#2563eb';
-  el.style.color=c; el.textContent=msg;
-}
-async function annCreate(){
-  const title=(document.getElementById('ann-new-title').value||'').trim();
-  const body=(document.getElementById('ann-new-body').value||'').trim();
-  if(!title && !body){ annMgrStatus('צריך כותרת או טקסט','err'); return; }
-  const expType=document.getElementById('ann-new-exptype').value;
-  let expires_at=null;
-  if(expType==='date'){
-    const v=document.getElementById('ann-new-expat').value;
-    if(!v){ annMgrStatus('בחר תאריך/שעה לפג תוקף','err'); return; }
-    expires_at=new Date(v).toISOString();
-  }
-  annMgrStatus('שומר...','info');
-  const mode=(document.getElementById('ann-new-mode')||{}).value||'once'; // once | always
-  // נמענים
-  const targetType=(document.getElementById('ann-new-target')||{}).value||'all';
-  let targetValue=null;
-  if(targetType==='dept') targetValue=(document.getElementById('ann-new-target-dept')||{}).value||null;
-  else if(targetType==='user') targetValue=(document.getElementById('ann-new-target-user')||{}).value||null;
-  const style=(document.getElementById('ann-new-style')||{}).value||'neon-blue';
-  const btnType=(document.getElementById('ann-new-btntype')||{}).value||'ok';
-  try{
-    const row={title,body,expires_at,active:true,show_mode:mode,target_type:targetType,target_value:targetValue,style,btn_type:btnType};
-    let ins = await sb.from('announcements').insert(row).select();
-    if(ins.error && /target_type|target_value|show_mode|style|btn_type|column|schema cache|PGRST204/i.test(ins.error.message||'')){
-      // עמודות חדשות לא קיימות — נשמור בלי, ונקודד ב-body
-      console.warn('[ann] extra columns missing, saving with body markers');
-      let b2=body;
-      if(mode==='always') b2='[[ALWAYS]]'+b2;
-      if(targetType!=='all') b2='[[TO:'+targetType+':'+(targetValue||'')+']]'+b2;
-      b2='[[ST:'+style+']]'+'[[BT:'+btnType+']]'+b2;
-      ins = await sb.from('announcements').insert({title,body:b2,expires_at,active:true}).select();
-    }
-    const {data,error}=ins;
-    if(error) throw error;
-    if(!data||!data.length){ annMgrStatus('❌ לא נשמר (הרשאות DB) — ראה הסבר','err'); annShowRlsHelp(); return; }
-    document.getElementById('ann-new-title').value='';
-    document.getElementById('ann-new-body').value='';
-    document.getElementById('ann-new-expat').value='';
-    annMgrStatus('✅ פורסם','ok');
-    await annLoad(); annRenderList();
-  }catch(e){
-    console.error('[ann] create failed:',e.message);
-    annMgrStatus('❌ שגיאה: '+e.message,'err');
-    if(/row-level security|policy|permission|denied|42501|relation .* does not exist|does not exist/i.test(e.message||'')) annShowRlsHelp();
-  }
-}
-async function annToggleActive(id,cur){
-  try{ await sb.from('announcements').update({active:!cur}).eq('id',id); await annLoad(); annRenderList(); }
-  catch(e){ alert('שגיאה: '+e.message); }
-}
-async function annDelete(id){
-  if(!confirm('למחוק את ההודעה?')) return;
-  try{
-    await sb.from('announcements').delete().eq('id',id);
-    try{ await sb.from('announcement_reads').delete().eq('announcement_id',id); }catch(e){}
-    await annLoad(); annRenderList();
-  }
-  catch(e){ alert('שגיאה: '+e.message); }
-}
-function annRenderList(){
-  const wrap=document.getElementById('ann-list'); if(!wrap) return;
-  if(!annList.length){ wrap.innerHTML='<div style="color:#94a3b8;font-size:13px;text-align:center;padding:16px">אין הודעות עדיין</div>'; return; }
-  wrap.innerHTML=annList.map(a=>{
-    const active=annIsActive(a);
-    const exp = a.expires_at ? ('פג: '+new Date(a.expires_at).toLocaleString('he-IL')) : 'עד ביטול ידני';
-    const modeLbl = annIsAlways(a) ? '🔁 בכל כניסה' : '1️⃣ חד-פעמי';
-    const tgt=annTarget(a);
-    let tgtLbl='👥 כולם';
-    if(tgt.type==='dept'){ const d=(window.departments||[]).find(x=>String(x.id)===String(tgt.value)); tgtLbl='🏢 '+((d&&(d.title||d.name))||'מחלקה'); }
-    else if(tgt.type==='user'){ const e=(window.employees||[]).find(x=>(x.email===tgt.value||x.full_name===tgt.value)); tgtLbl='👤 '+((e&&e.full_name)||tgt.value||'עובד'); }
-    return `<div style="border:1px solid ${active?'#bbf7d0':'#e2e8f0'};border-radius:10px;padding:11px 13px;margin-bottom:9px;background:${active?'#f0fdf4':'#f8fafc'}">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-        <div style="flex:1">
-          <div style="font-weight:700;color:#0f172a;font-size:14px">${a.title||'(ללא כותרת)'}</div>
-          <div style="font-size:12.5px;color:#475569;margin-top:2px;white-space:pre-wrap">${annBodyText(a)}</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:5px">${active?'🟢 פעילה':'⚪ לא פעילה'} · ${modeLbl} · ${tgtLbl} · ${exp}</div>
-        </div>
-      </div>
-      ${(function(){
-        const reads=annReadsFor(a.id);
-        if(!reads.length) return '<div style="font-size:11.5px;color:#94a3b8;margin-top:7px;background:#f1f5f9;border-radius:7px;padding:6px 9px">👁 עדיין אף אחד לא סימן שראה</div>';
-        const names=reads.sort((x,y)=>new Date(y.seen_at)-new Date(x.seen_at)).map(r=>{
-          const t=r.seen_at?new Date(r.seen_at).toLocaleDateString('he-IL'):'';
-          let respBadge='';
-          if(r.response==='yes') respBadge=' <span style="color:#16a34a;font-weight:800">✓ כן</span>';
-          else if(r.response==='no') respBadge=' <span style="color:#dc2626;font-weight:800">✗ לא</span>';
-          return `<span style="display:inline-block;background:#dbeafe;color:#1e40af;border-radius:6px;padding:2px 8px;font-size:11px;margin:2px">${r.user_name||r.user_email}${respBadge} <span style="color:#60a5fa">· ${t}</span></span>`;
-        }).join('');
-        return `<div style="margin-top:7px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:7px 9px">
-          <div style="font-size:11.5px;color:#0369a1;font-weight:700;margin-bottom:3px">✅ ראו וסימנו (${reads.length}):</div>
-          <div>${names}</div>
-        </div>`;
-      })()}
-      <div style="display:flex;gap:6px;margin-top:9px">
-        <button onclick="annToggleActive('${a.id}',${a.active!==false})" style="flex:1;padding:7px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;font-family:inherit;font-size:12px;cursor:pointer">${a.active!==false?'⏸ השבת':'▶ הפעל'}</button>
-        <button onclick="annDelete('${a.id}')" style="flex:1;padding:7px;border-radius:7px;border:1px solid #fecaca;background:#fee2e2;color:#b91c1c;font-family:inherit;font-size:12px;cursor:pointer">🗑️ מחק</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-// עזרת RLS (משתמש בהסבר הכללי אם קיים, אחרת מציג הסבר ממוקד)
-function annShowRlsHelp(){
-  const el=document.getElementById('ann-mgr-status');
-  if(el){ el.innerHTML='צריך ליצור טבלת announcements ולפתוח הרשאות. ראה ה-SQL שהעברתי לך.'; el.style.color='#b45309'; }
-}
 
 // ---------- Hub button visibility ----------
 function galRefreshHubButton(){
@@ -13161,75 +12588,6 @@ async function galSaveMasterView(){
 
 
 <!-- ===== מערכת הודעות: פופ-אפ לעובד + מודל ניהול לאודי ===== -->
-<div id="ann-popup-overlay" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(3,5,16,0.85);align-items:center;justify-content:center;padding:18px">
-  <div id="ann-popup-card" style="background:radial-gradient(circle at 50% 0%,#141830,#0a0c18);border-radius:20px;padding:28px 24px;max-width:350px;width:100%;text-align:center;border:2px solid #38bdf8;box-shadow:0 0 0 1px #38bdf866,0 0 30px #38bdf877,0 0 70px #38bdf833,0 16px 50px rgba(0,0,0,0.6)">
-    <div id="ann-popup-title" style="font-size:21px;font-weight:900;color:#fff;margin-bottom:12px;text-shadow:0 0 14px #38bdf8">כותרת</div>
-    <div id="ann-popup-body" style="font-size:15px;color:#cbd5e1;line-height:1.75;margin-bottom:22px;white-space:pre-wrap;text-align:center"></div>
-    <div id="ann-popup-buttons" style="display:flex;gap:10px;justify-content:center"></div>
-  </div>
-</div>
-
-<div id="ann-manager-overlay" style="display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(3,5,16,0.9);align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto">
-  <div style="background:#fff;border-radius:16px;padding:22px;max-width:460px;width:100%;margin:auto">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin:0">📢 ניהול הודעות</h2>
-      <button onclick="annCloseManager()" style="background:#f1f5f9;border:none;border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer;color:#475569">✕</button>
-    </div>
-
-    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:16px">
-      <div style="font-weight:700;color:#334155;font-size:14px;margin-bottom:10px">הודעה חדשה</div>
-      <input id="ann-new-title" placeholder="כותרת" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;margin-bottom:8px;box-sizing:border-box">
-      <textarea id="ann-new-body" placeholder="טקסט ההודעה..." rows="3" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:14px;margin-bottom:10px;box-sizing:border-box;resize:vertical"></textarea>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-        <label style="font-size:13px;color:#475569;font-weight:600">עיצוב:</label>
-        <select id="ann-new-style" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px">
-          <option value="neon-blue">ניאון כחול</option>
-          <option value="neon-purple">ניאון סגול</option>
-          <option value="neon-red">ניאון אדום (דחוף)</option>
-          <option value="neon-green">ניאון ירוק</option>
-          <option value="neon-gold">ניאון זהב (חגיגי)</option>
-        </select>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-        <label style="font-size:13px;color:#475569;font-weight:600">כפתור:</label>
-        <select id="ann-new-btntype" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px">
-          <option value="ok">הבנתי</option>
-          <option value="yesno">כן / לא</option>
-        </select>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-        <label style="font-size:13px;color:#475569;font-weight:600">למי:</label>
-        <select id="ann-new-target" onchange="annToggleTarget()" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px">
-          <option value="all">כל העובדים</option>
-          <option value="dept">מחלקה מסוימת</option>
-          <option value="user">עובד ספציפי</option>
-        </select>
-        <select id="ann-new-target-dept" style="display:none;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px"></select>
-        <select id="ann-new-target-user" style="display:none;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px"></select>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-        <label style="font-size:13px;color:#475569;font-weight:600">תדירות:</label>
-        <select id="ann-new-mode" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px">
-          <option value="once">חד-פעמי (נעלם אחרי שראו)</option>
-          <option value="always">בכל כניסה (עד פג תוקף)</option>
-        </select>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-        <label style="font-size:13px;color:#475569;font-weight:600">פג תוקף:</label>
-        <select id="ann-new-exptype" onchange="annToggleExpiry()" style="padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px">
-          <option value="manual">עד שאני מבטל</option>
-          <option value="date">בתאריך/שעה</option>
-        </select>
-        <input id="ann-new-expat" type="datetime-local" style="display:none;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:13px">
-      </div>
-      <button onclick="annCreate()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer">➕ פרסם הודעה</button>
-      <div id="ann-mgr-status" style="font-size:12px;text-align:center;margin-top:8px;min-height:16px"></div>
-    </div>
-
-    <div style="font-weight:700;color:#334155;font-size:14px;margin-bottom:8px">הודעות קיימות</div>
-    <div id="ann-list"></div>
-  </div>
-</div>
 
 
 <!-- ══════════════════════════════════════════════════════════════
@@ -13295,11 +12653,6 @@ async function galSaveMasterView(){
   /* הגלריה כבויה — לא בשימוש. להחזרה: GALLERY_ENABLED=true והסרת הכלל הזה. */
   .hub-tv-btn, #hub-screen.active .hub-tv-btn.active{ display:none !important; }
 
-  /* ההודעות הופכות למעטפה בלבד — עיגול קומפקטי */
-  #hub-dock #hub-announce-btn{ width:38px; height:38px; padding:0 !important;
-    border-radius:50% !important; display:none; align-items:center; justify-content:center;
-    font-size:17px !important; letter-spacing:0 !important; }
-  #hub-dock #hub-announce-btn.shown{ display:flex; }
   #hub-shift-btn .sb-n{ background:#00e5a0; color:#012b20; border-radius:9px; padding:1px 7px;
     font-size:10px; font-weight:900; text-shadow:none; }
 
@@ -14085,21 +13438,10 @@ async function galSaveMasterView(){
         catch(err){ console.error('[shift-panel] open failed:',err); alert('שגיאה בפתיחה: '+(err&&err.message)); }
       }, true);
     }
-    ['hub-onair','hub-announce-btn','hub-shift-btn'].forEach(function(id){
+    ['hub-onair','hub-shift-btn'].forEach(function(id){
       var el=document.getElementById(id);
       if(el && el.parentNode!==dock) dock.appendChild(el);
     });
-    // ההודעות מנוהלות ע"י annCanManage() שכותב style.display ישירות.
-    // display:block היה שובר את מרכוז המעטפה, אז ממירים למחלקה.
-    var ann=document.getElementById('hub-announce-btn');
-    if(ann){
-      var vis;
-      if(typeof annCanManage==='function'){ try{ vis=annCanManage(); }catch(e){ vis=false; } }
-      else { vis = !!(ann.style.display && ann.style.display!=='none'); }
-      ann.classList.toggle('shown', !!vis);
-      if(ann.style.display) ann.style.display='';   // מנטרלים את ה-inline כדי לא לדרוס flex
-      ann.title='הודעות';
-    }
   }
 
   window.shiftBtnRefresh=function(){
