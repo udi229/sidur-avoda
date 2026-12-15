@@ -2827,6 +2827,9 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
     <div class="onair-text">לא מחובר</div>
   </div>
 
+  <!-- חותמת גרסה — נמלאת אוטומטית מ-APP_VERSION -->
+  <div id="app-ver-stamp" style="position:fixed;bottom:4px;left:6px;z-index:2147483647;font-family:monospace;font-size:9px;color:rgba(255,255,255,0.3);pointer-events:none;letter-spacing:0.5px">v…</div>
+
   <!-- שורת הכפתורים התחתונה -->
   <div id="hub-dock"></div>
 
@@ -2985,6 +2988,23 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
 
     <div id="view-settings" style="display:none">
       <div class="sec-title">הגדרות מערכת</div>
+      <div class="set-sec collapsed" id="version-settings-sec">
+        <h3 onclick="toggleSetSec(this)">🏷️ גרסת האפליקציה</h3>
+        <div class="set-sec-body">
+        <div class="notice n-info" style="margin-bottom:14px">💡 כאן רואים איזו גרסה רצה אצלך עכשיו ומתי היא נבנתה. אם סגרת ופתחת את האפליקציה והגרסה כאן היא העדכנית — אתה מעודכן.</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:10px">
+            <span style="font-size:13px;color:#64748b;font-weight:700">מספר גרסה</span>
+            <span id="ver-info-tag" style="font-family:monospace;font-size:14px;color:var(--dark);font-weight:800">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:10px">
+            <span style="font-size:13px;color:#64748b;font-weight:700">נבנתה בתאריך</span>
+            <span id="ver-info-build" style="font-size:14px;color:var(--dark);font-weight:800">—</span>
+          </div>
+          <button onclick="location.reload(true)" style="padding:10px 16px;background:#6366f1;color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">🔄 רענן לגרסה האחרונה</button>
+        </div>
+        </div>
+      </div>
       <div id="broadcast-set-sec" class="set-sec collapsed" style="display:none">
         <h3 onclick="toggleSetSec(this)">📢 שליחת הודעה לעובדים</h3>
         <div class="set-sec-body" style="padding-top:10px">
@@ -11943,7 +11963,10 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-14-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_VERSION = 'v2026-12-15-2120-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '15/12/2026 21:20';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  try{ window.__APP_VER = APP_VERSION; }catch(e){}
+  try{ document.addEventListener('DOMContentLoaded',function(){ var _s=document.getElementById('app-ver-stamp'); if(_s) _s.textContent=APP_VERSION; var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
     var prev = localStorage.getItem('app_version');
     if(prev && prev !== APP_VERSION){
