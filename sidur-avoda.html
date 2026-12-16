@@ -2827,8 +2827,6 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
     <div class="onair-text">לא מחובר</div>
   </div>
 
-  <!-- חותמת גרסה — נמלאת אוטומטית מ-APP_VERSION -->
-  <div id="app-ver-stamp" style="position:fixed;bottom:4px;left:6px;z-index:2147483647;font-family:monospace;font-size:9px;color:rgba(255,255,255,0.3);pointer-events:none;letter-spacing:0.5px">v…</div>
 
   <!-- שורת הכפתורים התחתונה -->
   <div id="hub-dock"></div>
@@ -2905,14 +2903,13 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
       <div class="hdr-nav">
         <button class="nav-btn active" onclick="showView('schedule',event)">סידור</button>
         <button class="nav-btn" id="nav-stats" style="display:none" onclick="showView('stats',event)">סטטיסטיקות</button>
-        <button class="nav-btn" id="nav-usage" style="display:none" onclick="openUsageReport()" title="שימוש באפליקציה">📊<span class="nav-usage-lbl"> שימוש</span></button>
         <button class="nav-btn" id="nav-vacation" style="display:none" onclick="showView('vacation',event)">🏖 חופשות</button>
         <button class="nav-btn" id="nav-loz" style="display:none" onclick="showView('loz',event)">📋 לוז</button>
       </div>
       <div class="hdr-usr">
         <div><div class="usr-nm" id="hdr-nm"></div><div class="usr-rl" id="hdr-rl"></div></div>
         <button class="btn-back-hub" onclick="goBackToHub()" style="font-size:11px;padding:5px 10px">→ חזרה</button>
-        <button onclick="refreshApp(this)" style="background:none;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:700;color:#64748b;transition:all 0.2s;display:flex;align-items:center;gap:4px" onmouseover="this.style.borderColor='#6366f1';this.style.color='#6366f1'" onmouseout="this.style.borderColor='#cbd5e1';this.style.color='#64748b'">↻ רענן</button>
+        <button id="hdr-usage-btn" onclick="openUsageReport()" style="display:none;background:none;border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:11px;font-family:inherit;font-weight:700;color:#64748b;transition:all 0.2s;align-items:center;gap:4px" onmouseover="this.style.borderColor='#6366f1';this.style.color='#6366f1'" onmouseout="this.style.borderColor='#cbd5e1';this.style.color='#64748b'">📊 שימוש</button>
         <button id="settings-gear-btn" onclick="showView('settings',event)" style="display:none;background:none;border:none;cursor:pointer;font-size:20px;padding:4px;line-height:1;color:#94a3b8;transition:all 0.2s" title="הגדרות" onmouseover="this.style.transform='rotate(30deg)';this.style.color='#6366f1'" onmouseout="this.style.transform='';this.style.color='#94a3b8'">⚙️</button>
       </div>
     </div>
@@ -4024,7 +4021,7 @@ function enterMgr(label='מנהל',type='primary',realEmp=null){
   document.getElementById('hdr-nm').textContent=label;
   document.getElementById('hdr-rl').textContent='מנהל מערכת';
   document.getElementById('nav-stats').style.display='inline-block';
-  const _nu=document.getElementById('nav-usage'); if(_nu) _nu.style.display=(type==='primary')?'inline-block':'none';
+  const _nu=document.getElementById('hdr-usage-btn'); if(_nu) _nu.style.display=(type==='primary')?'inline-flex':'none';
   const _gs=document.getElementById('settings-gear-btn');if(_gs)_gs.style.display='none';
     const _gsl=document.getElementById('settings-gear-logo');if(_gsl)_gsl.style.display='inline-block';
     const _li=document.getElementById('hdr-logo-icon');if(_li)_li.style.display='none';
@@ -4225,7 +4222,7 @@ async function initApp(user){
   const deptTitle=dept4role?.title||(role==='manager'?'מנהל':'עובד');
   document.getElementById('hdr-rl').textContent=deptTitle;
   document.getElementById('nav-stats').style.display=(role==='manager')?'inline-block':'none';
-  { const _nu=document.getElementById('nav-usage'); if(_nu) _nu.style.display='none'; }
+  { const _nu=document.getElementById('hdr-usage-btn'); if(_nu) _nu.style.display='none'; }
   const _gsl2=document.getElementById('settings-gear-logo');if(_gsl2)_gsl2.style.display='none';
     const _li2=document.getElementById('hdr-logo-icon');if(_li2)_li2.style.display='flex';
   if(role==='team_lead'&&currentEmp.department_id) activeDeptId=currentEmp.department_id;
@@ -7292,8 +7289,7 @@ function usageRender(){
       <h3 style="margin:0">🔒 חסימת עובדים <span class="dn">(${nBlk} חסומים)</span></h3><span class="dn" style="font-size:16px">${Z.blkOpen?'▲':'▼'}</span></div>
     ${Z.blkOpen?`<input id="uz-blk-q" placeholder="🔍 חפש שם..." value="${(Z.blkQ||'').replace(/"/g,'&quot;')}" oninput="_UZ.blkQ=this.value;usageBlkList()" style="width:100%;margin:10px 0 4px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font:500 14px 'Heebo',sans-serif">
       <div id="uz-blk-list"></div>`:''}</div>`;
-  // התראת ניסיונות כניסה למעלה — רק אם יש חסום שניסה להיכנס ב-48 השעות האחרונות
-  if(_attRecent.length) h+=attHtml;
+  // התראת ניסיונות כניסה — מוצגת בתחתית הדוח, מתחת ל"נכנסו לאחרונה"
   // ── לשוניות: בחירת מה לראות (מצמצם גלילה) ──
   const TABS=[['stats','📊 סטטיסטיקה'],['recent','🕒 נכנסו לאחרונה'],['blocks','🔒 חסימות'+(nBlk?` (${nBlk})`:'')],['mgr','👑 מנהל']];
   const _tab=Z.tab||'stats';
@@ -7377,6 +7373,7 @@ function usageRender(){
     }
     h+=`</div>`;
   }
+  if(_attRecent.length) h+=attHtml;
   document.getElementById('uz-body').innerHTML=h;
   if(Z.blkOpen && document.getElementById('uz-blk-list')) usageBlkList();
 }
@@ -11963,10 +11960,10 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-16-1025-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '16/12/2026 10:25';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-16-2235-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '16/12/2026 22:35';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
-  try{ document.addEventListener('DOMContentLoaded',function(){ var _s=document.getElementById('app-ver-stamp'); if(_s) _s.textContent=APP_VERSION; var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
+  try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
     var prev = localStorage.getItem('app_version');
     if(prev && prev !== APP_VERSION){
