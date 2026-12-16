@@ -7082,11 +7082,11 @@ function logUsage(feature){
     // ספירת כניסות: כל כניסה נרשמת פעם בדקה (login@HH-MM)
     if(feature==='login'){
       const nn=new Date(), hf='login@'+nn.getHours()+'-'+nn.getMinutes(), hk='usage:'+day+':'+email+':'+hf;
-      try{ if(!localStorage.getItem(hk)){ sb.from('app_usage').upsert({day,email,name:currentEmp.full_name||'',dept:dept?.name||'',feature:hf},{onConflict:'day,email,feature',ignoreDuplicates:true}).then(({error})=>{ if(!error){ try{localStorage.setItem(hk,'1');}catch(_){} } }); } }catch(_){}
+      try{ if(!localStorage.getItem(hk)){ sb.rpc('log_usage_row',{p_email:email,p_name:currentEmp.full_name||'',p_dept:dept?.name||'',p_feature:hf}).then(({error})=>{ if(!error){ try{localStorage.setItem(hk,'1');}catch(_){} } }); } }catch(_){}
     }
     const key='usage:'+day+':'+email+':'+feature;
     try{ if(localStorage.getItem(key)) return; }catch(_){}
-    sb.from('app_usage').upsert({day,email,name:currentEmp.full_name||'',dept:dept?.name||'',feature},{onConflict:'day,email,feature',ignoreDuplicates:true})
+    sb.rpc('log_usage_row',{p_email:email,p_name:currentEmp.full_name||'',p_dept:dept?.name||'',p_feature:feature})
       .then(({error})=>{ if(!error){ try{ localStorage.setItem(key,'1'); }catch(_){} } });
   }catch(e){}
 }
@@ -7114,7 +7114,7 @@ function logBlockedAttempt(){
     const now=new Date();
     const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
     const dept=(departments||[]).find(d=>d.id===currentEmp.department_id);
-    sb.from('app_usage').upsert({day:_usageDay(now),email:String(currentEmp.email).toLowerCase(),name:currentEmp.full_name||'',dept:dept?.name||'',feature:'blocked@'+hm},{onConflict:'day,email,feature',ignoreDuplicates:true}).then(()=>{});
+    sb.rpc('log_usage_row',{p_email:String(currentEmp.email).toLowerCase(),p_name:currentEmp.full_name||'',p_dept:dept?.name||'',p_feature:'blocked@'+hm}).then(()=>{});
   }catch(e){}
 }
 // טעינת ניסיונות כניסה של חסומים (30 יום) — לתגית ברשימת העובדים
@@ -11963,8 +11963,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-16-1005-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '16/12/2026 10:05';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-16-1025-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '16/12/2026 10:25';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _s=document.getElementById('app-ver-stamp'); if(_s) _s.textContent=APP_VERSION; var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
