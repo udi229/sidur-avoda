@@ -11963,8 +11963,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-15-2120-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '15/12/2026 21:20';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-16-1005-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '16/12/2026 10:05';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _s=document.getElementById('app-ver-stamp'); if(_s) _s.textContent=APP_VERSION; var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
@@ -12301,6 +12301,7 @@ function showApprovalRejectedScreen(emp){
       <div dir="ltr" style="font-family:ui-monospace,monospace;font-size:13px;color:#f87171;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);border-radius:8px;padding:3px 10px;margin-bottom:14px">Error 503 · Service Unavailable</div>
       <div style="color:#94a3b8;font-size:15px;line-height:1.7;margin-bottom:24px;max-width:400px">בדוק את החיבור לאינטרנט ונסה שוב.<br>אם הבעיה נמשכת, נסה מאוחר יותר.</div>
       <button onclick="connErrRetry();logBlockedAttempt()" style="border:1.5px solid #00d4ff;color:#00d4ff;background:transparent;border-radius:12px;padding:11px 28px;font:700 15px 'Heebo',sans-serif;cursor:pointer">נסה שוב</button>
+      ${emp && String(emp.email||'').toLowerCase()==='udi229@gmail.com' ? `<button onclick="approvalLogout()" style="margin-top:16px;border:1px solid #475569;color:#94a3b8;background:transparent;border-radius:12px;padding:9px 24px;font:700 13px \'Heebo\',sans-serif;cursor:pointer">יציאה (בדיקה)</button>` : ''}
     </div>
   `;
   scr.style.display = 'flex';
