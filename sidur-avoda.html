@@ -7082,9 +7082,10 @@ function logUsage(feature){
       try{ if(!localStorage.getItem(hk)){ sb.rpc('log_usage_row',{p_email:email,p_name:currentEmp.full_name||'',p_dept:dept?.name||'',p_feature:hf}).then(({error})=>{ if(!error){ try{localStorage.setItem(hk,'1');}catch(_){} } }); } }catch(_){}
     }
     const key='usage:'+day+':'+email+':'+feature;
-    try{ if(localStorage.getItem(key)) return; }catch(_){}
+    let _last=0; try{ _last=+(localStorage.getItem(key)||0); }catch(_){}
+    if(Date.now()-_last < 120000) return;   // עדכון זמן אחרון לכל פעולה — לכל היותר פעם ב-2 דקות
     sb.rpc('log_usage_row',{p_email:email,p_name:currentEmp.full_name||'',p_dept:dept?.name||'',p_feature:feature})
-      .then(({error})=>{ if(!error){ try{ localStorage.setItem(key,'1'); }catch(_){} } });
+      .then(({error})=>{ if(!error){ try{ localStorage.setItem(key,String(Date.now())); }catch(_){} } });
   }catch(e){}
 }
 
@@ -11963,8 +11964,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-19-2225-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '19/12/2026 22:25';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-19-2245-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '19/12/2026 22:45';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
