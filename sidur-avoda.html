@@ -7222,7 +7222,10 @@ async function openUsageReport(){
       if(r.created_at){ const k=e+'|'+f+'|'+r.day; times[k]=r.created_at; }});
     (data||[]).filter(r=>{const _f=String(r.feature||'');return !_f.startsWith('blocked@')&&!_f.startsWith('login@');}).forEach(r=>{const e=String(r.email||'').toLowerCase();const i=idx(r.day);if(i<0||i>=_UZ.days)return;(byEmail[e]=byEmail[e]||{})[r.feature]=((byEmail[e]||{})[r.feature]||[]).concat(i);});
     const _isPrimMgr=e=>e.role==='manager'&&((e.mgr_type==='primary')||((e.email||'').toLowerCase()==='udib@kan.org.il'));
-    _UZ.emp=(employees||[]).filter(e=>e.email&&e.status!=='pending'&&!_isPrimMgr(e)).map(e=>{
+    // משיכת רשימת עובדים טרייה כדי שגם last_seen (מי נכנס) יתעדכן ברענן, לא רק הסטטיסטיקה
+    let _freshEmp=employees;
+    try{ const {data:_fe}=await sb.from('employees').select('*'); if(_fe&&_fe.length) _freshEmp=_fe; }catch(_){}
+    _UZ.emp=(_freshEmp||[]).filter(e=>e.email&&e.status!=='pending'&&!_isPrimMgr(e)).map(e=>{
       const dept=(departments||[]).find(d=>d.id===e.department_id);
       const u=byEmail[String(e.email).toLowerCase()]||{};
       const days={};USAGE_F.forEach(f=>{days[f.id]=[...new Set(u[f.id]||[])].sort((a,b)=>a-b);});
@@ -7234,7 +7237,7 @@ async function openUsageReport(){
       const _deptName = e.role==='manager' ? 'ניהול' : (dept?.name||'ללא מחלקה');
       return {id:e.id,name:e.full_name||e.email,dept:_deptName,color:dept?.color||(e.role==='manager'?'#3b82f6':'#64748b'),days,tday,lastSeen:e.last_seen||null,blocked:e.status==='rejected',att,hitsByDay:hits[em]||{}};
     });
-    _UZ.mgrLogins=(employees||[]).filter(e=>e.email&&_isPrimMgr(e)).map(e=>{
+    _UZ.mgrLogins=(_freshEmp||[]).filter(e=>e.email&&_isPrimMgr(e)).map(e=>{
       const em=String(e.email).toLowerCase();
       const rows=(data||[]).filter(r=>String(r.email||'').toLowerCase()===em && r.feature==='login' && r.created_at)
         .map(r=>r.created_at).sort((a,b)=>String(b).localeCompare(String(a)));
@@ -11960,8 +11963,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-16-2235-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '16/12/2026 22:35';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-19-2055-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '19/12/2026 20:55';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
