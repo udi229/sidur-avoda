@@ -7401,7 +7401,7 @@ function usageOpenDrawer(id){
   dr.innerHTML=`<button class="uz-x" onclick="usageCloseDrawer()">✕</button>
     <div class="who" style="margin-top:4px"><div class="av" style="background:${e.color};width:40px;height:40px;font-size:15px">${(e.name||'?')[0]}</div><div><div style="font-weight:800;font-size:18px">${e.name}</div><div class="dn">${e.dept}${e.blocked?` · <b style="color:#b91c1c">${e.lastSeen?'🚫 חסום':'⛔ לא מאושר'}</b>`:''}</div></div></div>
     ${e.att&&e.att.length?`<div style="margin-top:12px;border:1px solid #fecaca;background:#fff5f5;border-radius:10px;padding:10px 12px"><div style="font-weight:800;color:#b91c1c;font-size:14px">🚫 ${e.att.length===1?'ניסיון כניסה אחד':e.att.length+' ניסיונות כניסה'} שנדחו <span class="dn">(30 יום)</span></div><div style="font-size:12px;color:#7f1d1d;line-height:1.9;margin-top:4px">${e.att.slice(0,20).map(_fmtWhen).join(' · ')}${e.att.length>20?` · ועוד ${e.att.length-20}`:''}</div></div>`:''}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${L===null?'אין כניסה':'לאחרונה: '+(L===D-1&&e.tday&&e.tday[f.id]?_fmtWhen(e.tday[f.id]):dl(L))}</div></div>`;}).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">${USAGE_F.map(f=>{const a=e.days[f.id],L=a.length?a[a.length-1]:null;return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px"><div class="dn">${f.i} ${f.n}</div><div style="font-weight:800">${a.length===1?'יום אחד':a.length+' ימים'} <span class="dn">ב-30 יום</span></div><div class="dn">${f.id==='login'&&e.lastSeen?'לאחרונה: '+_fmtWhen(e.lastSeen):(L===null?'אין כניסה':'לאחרונה: '+(L===D-1&&e.tday&&e.tday[f.id]?_fmtWhen(e.tday[f.id]):dl(L)))}</div></div>`;}).join('')}</div>
 
     <div style="font-weight:700;margin-top:16px;font-size:14px">30 הימים האחרונים</div>
     <div class="uz-tl">${USAGE_F.map(f=>`<b>${f.i} ${f.n}</b>${[...Array(D)].map((_,d)=>`<i title="${dl(d)}" style="${e.days[f.id].includes(d)?'background:'+f.c:''}"></i>`).join('')}`).join('')}</div>
@@ -11963,8 +11963,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-19-2055-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '19/12/2026 20:55';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-19-2225-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '19/12/2026 22:25';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
