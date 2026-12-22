@@ -2971,7 +2971,7 @@ window.RAIN_ENABLED    = false;   // ← true כדי להחזיר את גשם ה
         <span class="zoom-pct" id="zoom-pct">100%</span>
         <button class="zoom-btn" onclick="schedZoom(-1)" title="הקטן">−</button>
         <button class="zoom-btn" onclick="schedZoom(0)" title="איפוס" style="font-size:12px">↺</button>
-        <button id="sched-changes-btn" onclick="toggleScheduleChanges()" title="הצג שינויים מאז הפרסום" style="display:none;margin-right:auto;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:#6366f1;color:#fff;white-space:nowrap">🔍 הצג שינויים</button>
+        <button id="sched-changes-btn" onclick="toggleScheduleChanges()" title="הצג שינויים מאז הפרסום" style="display:none;margin-right:10px;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:#6366f1;color:#fff;white-space:nowrap">🔍 הצג שינויים</button>
       </div>
       <div id="sched-zoom-wrap">
         <div id="sched-wrap"><div class="loading">⏳ טוען...</div></div>
@@ -5035,11 +5035,19 @@ function applyChangeMarks(){
     const col=n>=3?'#ef4444':(n===2?'#f59e0b':'#10b981');
     const b=document.createElement('button');
     b.className='chg-badge'; b.textContent=String(n);
-    b.style.cssText='position:absolute;top:1px;left:1px;width:17px;height:17px;border-radius:50%;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;cursor:pointer;border:none;z-index:6;padding:0;background:'+col;
-    b.onclick=function(ev){ ev.stopPropagation(); schedChangePop(k); };
+    b.setAttribute('data-cck',k);
+    b.style.cssText='position:absolute;top:0;left:0;min-width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;cursor:pointer;border:none;z-index:50;padding:0 2px;background:'+col;
+    b.onclick=function(ev){ ev.preventDefault(); ev.stopPropagation(); schedChangePop(k); return false; };
     if(getComputedStyle(el).position==='static') el.style.position='relative';
     el.appendChild(b);
   });
+  if(!window._chgDelegated){
+    window._chgDelegated=true;
+    document.addEventListener('click',function(e){
+      var bd=e.target&&e.target.closest?e.target.closest('.chg-badge'):null;
+      if(bd){ e.preventDefault(); e.stopPropagation(); schedChangePop(bd.getAttribute('data-cck')); }
+    },true);
+  }
 }
 function toggleScheduleChanges(){
   window._schedChangesOn=!window._schedChangesOn;
@@ -5069,6 +5077,8 @@ function schedChangePop(k){
       +'<span style="margin-right:auto;font-size:11px;color:#94a3b8;font-weight:700;white-space:nowrap">'+dt+' '+t+'</span></div>';
   });
   const body=document.getElementById('chg-pop-body'); if(body) body.innerHTML=h||'<div style="color:#94a3b8;font-size:13px;padding:8px 0">אין שינויים</div>';
+  try{ document.body.appendChild(ov); }catch(_){}
+  ov.style.zIndex='2147483647';
   ov.style.display='flex';
 }
 
@@ -12037,8 +12047,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-22-1430-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '22/12/2026 14:30';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-22-1522-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '22/12/2026 15:22';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
