@@ -4991,6 +4991,8 @@ async function toggleCVPublish(id){
   const ws=weekStartStr();
   // Upsert into cv_weekly_publish
   await sb.from('cv_weekly_publish').upsert({cv_id:id, week_start:ws, published:newVal},{onConflict:'cv_id,week_start'});
+  // סמן נקודת פרסום עבור פיצ'ר "שינויים מאז הפרסום" (חותמת זמן מהשרת)
+  try{ await sb.rpc('mark_week_published',{p_week:ws, p_on:newVal}); }catch(_){}
 }
 function setCombined(id){
   flipSchedule(()=>{
@@ -12056,8 +12058,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-23-1500-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '23/12/2026 15:00';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-23-1545-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '23/12/2026 15:45';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
