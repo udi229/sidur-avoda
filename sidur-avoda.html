@@ -5014,13 +5014,16 @@ function getCellNames(schedId,shiftId,dayIdx){
 window._schedChangesOn=false; window._schedChanges={};
 async function loadScheduleChanges(){
   window._schedChanges={};
+  window._schedPublishedAt=null;
   try{
     const ws=weekStartStr();
-    let since='1970-01-01T00:00:00Z';
-    try{ const {data:pub}=await sb.from('schedule_publishes').select('published_at').eq('week_start',ws).maybeSingle(); if(pub&&pub.published_at) since=pub.published_at; }catch(_){}
+    let pubAt=null;
+    try{ const {data:pub}=await sb.from('schedule_publishes').select('published_at').eq('week_start',ws).maybeSingle(); if(pub&&pub.published_at) pubAt=pub.published_at; }catch(_){}
+    window._schedPublishedAt=pubAt;
+    if(!pubAt) return; // טרם פורסם — אין נקודת השוואה, אין תגיות
     const ids=Object.values(schedules).filter(Boolean).map(s=>s.id);
     if(!ids.length) return;
-    const {data:rows}=await sb.from('schedule_cell_changes').select('*').in('schedule_id',ids.map(String)).gt('changed_at',since).order('changed_at',{ascending:true});
+    const {data:rows}=await sb.from('schedule_cell_changes').select('*').in('schedule_id',ids.map(String)).gt('changed_at',pubAt).order('changed_at',{ascending:true});
     (rows||[]).forEach(r=>{ const k=r.schedule_id+'_'+r.shift_type+'_'+r.day_index; (window._schedChanges[k]=window._schedChanges[k]||[]).push(r); });
   }catch(e){ console.warn('loadScheduleChanges',e); }
 }
@@ -5054,7 +5057,13 @@ function toggleScheduleChanges(){
   const btn=document.getElementById('sched-changes-btn');
   if(window._schedChangesOn){
     if(btn){ btn.textContent='✓ הסתר שינויים'; btn.style.background='#e2e8f0'; btn.style.color='#475569'; }
-    loadScheduleChanges().then(applyChangeMarks);
+    loadScheduleChanges().then(function(){
+      applyChangeMarks();
+      try{
+        if(!window._schedPublishedAt){ showToast('הסידור טרם פורסם — שינויים יוצגו רק לאחר פרסום',''); }
+        else if(!Object.keys(window._schedChanges).length){ showToast('אין שינויים מאז הפרסום','success'); }
+      }catch(_){}
+    });
   }else{
     if(btn){ btn.textContent='🔍 הצג שינויים'; btn.style.background='#6366f1'; btn.style.color='#fff'; }
     applyChangeMarks();
@@ -12047,8 +12056,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-22-1522-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '22/12/2026 15:22';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-23-1500-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '23/12/2026 15:00';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
