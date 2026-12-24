@@ -5016,16 +5016,22 @@ function getCellNames(schedId,shiftId,dayIdx){
 window._schedChangesOn=false; window._schedChanges={};
 async function loadScheduleChanges(){
   window._schedChanges={};
+  window._schedIsPublished=false;
   window._schedPublishedAt=null;
   try{
     const ws=weekStartStr();
-    let pubAt=null;
-    try{ const {data:pub}=await sb.from('schedule_publishes').select('published_at').eq('week_start',ws).maybeSingle(); if(pub&&pub.published_at) pubAt=pub.published_at; }catch(_){}
-    window._schedPublishedAt=pubAt;
-    if(!pubAt) return; // טרם פורסם — אין נקודת השוואה, אין תגיות
+    // האם השבוע פורסם? מקור האמת הוא cv_weekly_publish (כפתור 🚀 פרסם)
+    let isPub=false;
+    try{ const {data:cvp}=await sb.from('cv_weekly_publish').select('published').eq('week_start',ws).eq('published',true).limit(1); isPub=!!(cvp&&cvp.length); }catch(_){}
+    window._schedIsPublished=isPub;
+    if(!isPub) return; // טרם פורסם — אין תגיות
+    // נקודת הזמן: אם יש סמן מדויק נשתמש בו; אחרת (שבוע שפורסם לפני הפיצ'ר) נציג את כל השינויים שתועדו
+    let since='1970-01-01T00:00:00Z';
+    try{ const {data:pub}=await sb.from('schedule_publishes').select('published_at').eq('week_start',ws).maybeSingle(); if(pub&&pub.published_at) since=pub.published_at; }catch(_){}
+    window._schedPublishedAt=since;
     const ids=Object.values(schedules).filter(Boolean).map(s=>s.id);
     if(!ids.length) return;
-    const {data:rows}=await sb.from('schedule_cell_changes').select('*').in('schedule_id',ids.map(String)).gt('changed_at',pubAt).order('changed_at',{ascending:true});
+    const {data:rows}=await sb.from('schedule_cell_changes').select('*').in('schedule_id',ids.map(String)).gt('changed_at',since).order('changed_at',{ascending:true});
     (rows||[]).forEach(r=>{ const k=r.schedule_id+'_'+r.shift_type+'_'+r.day_index; (window._schedChanges[k]=window._schedChanges[k]||[]).push(r); });
   }catch(e){ console.warn('loadScheduleChanges',e); }
 }
@@ -5062,7 +5068,7 @@ function toggleScheduleChanges(){
     loadScheduleChanges().then(function(){
       applyChangeMarks();
       try{
-        if(!window._schedPublishedAt){ showToast('הסידור טרם פורסם — שינויים יוצגו רק לאחר פרסום',''); }
+        if(!window._schedIsPublished){ showToast('הסידור טרם פורסם — שינויים יוצגו רק לאחר פרסום',''); }
         else if(!Object.keys(window._schedChanges).length){ showToast('אין שינויים מאז הפרסום','success'); }
       }catch(_){}
     });
@@ -12058,8 +12064,8 @@ function closeContactView(){
 
 // ===== בדיקת גרסת HTML — מנקה מטמון אם הקובץ השתנה =====
 (function(){
-  var APP_VERSION = 'v2026-12-23-1545-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
-  var APP_BUILD = '23/12/2026 15:45';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
+  var APP_VERSION = 'v2026-12-24-1145-app1';   // לבמפ בכל העלאה של קובץ חדש (אפליקציה 1)
+  var APP_BUILD = '24/12/2026 11:45';   // תאריך+שעה קריאים של הבנייה — לעדכן יחד עם APP_VERSION
   try{ window.__APP_VER = APP_VERSION; }catch(e){}
   try{ document.addEventListener('DOMContentLoaded',function(){ var _t=document.getElementById('ver-info-tag'); if(_t) _t.textContent=APP_VERSION; var _b=document.getElementById('ver-info-build'); if(_b) _b.textContent=APP_BUILD; }); }catch(e){}
   try{
